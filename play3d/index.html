@@ -453,12 +453,22 @@ const streetDetails=groupNew(()=>{
 function bike(x,z){let g=new T.Group();scene.add(g);g.position.set(x,.12,z);for(let a of [-1,1]){let w=cyl(a*.52,.32,0,.31,.31,.13,0x353735,g,16);w.rotation.x=Math.PI/2;let h=cyl(a*.52,.32,.08,.15,.15,.04,0xb8b6a6,g,12);h.rotation.x=Math.PI/2}box(0,.58,0,.75,.25,.3,0x9c4936,g);box(-.12,.79,0,.48,.12,.29,0x403b35,g);box(.43,.91,0,.08,.5,.08,0x777b75,g);box(.43,1.13,0,.1,.08,.45,0x444842,g);return g}bike(-4,6.9);bike(-2.5,6.9);
 });
 const van=new T.Group();scene.add(van);box(0,.65,0,2.1,.8,.95,0x83a99e,van);box(-.3,1.2,0,1.15,.55,.88,0x83a99e,van);box(-.3,1.23,.45,.86,.32,.04,0xb8d4d4,van);for(let x of [-.65,.65])for(let z of [-.48,.48]){let w=cyl(x,.35,z,.28,.28,.14,0x343a37,van);w.rotation.x=Math.PI/2}van.position.set(-15,.1,11.4);
-scene.background=new T.Color(0xb7dcef);scene.fog=new T.FogExp2(0xb7dcef,.013);
+scene.background=new T.Color(0xc5dfdf);scene.fog=new T.FogExp2(0xc5dfdf,.011);
 camera.far=450;camera.updateProjectionMatrix();
 const worldGround=mesh(new T.PlaneGeometry(800,800),0x9caf7b,0,-.20,0);worldGround.rotation.x=-Math.PI/2;worldGround.castShadow=false;
 const sky=new T.Mesh(new T.SphereGeometry(380,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x78b7e5)},bottom:{value:new T.Color(0xe1e8d4)}},vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 vP;uniform vec3 top;uniform vec3 bottom;void main(){float h=clamp(normalize(vP).y*1.7,0.,1.);gl_FragColor=vec4(mix(bottom,top,pow(h,.65)),1.);}'}));scene.add(sky);
-for(let i=0;i<32;i++){let a=i*Math.PI*2/32,rad=85+rand()*35;let h=8+rand()*15;let m=ball(Math.cos(a)*rad,-2,Math.sin(a)*rad,15+rand()*14,h,15+rand()*12,[0x8aa899,0x9ab5a5,0x789b91][i%3]);m.castShadow=false;}
-for(let i=0;i<45;i++){let a=rand()*6.283,rad=29+rand()*42;let x=Math.cos(a)*rad,z=Math.sin(a)*rad;let h=2.5+rand()*3;let trunk=cyl(x,h*.5-1.2,z,.13,.24,h,0x8b765a);trunk.castShadow=false;let crown=ball(x,h-1,z,1.8+rand(),2+rand()*1.4,1.8+rand(),[0x86a96b,0x789d65,0xa0b985][i%3]);crown.castShadow=false;}
+// Low, overlapping sage-green hills create a soft distant horizon instead of angular-looking peaks.
+for(let i=0;i<28;i++){
+ let a=i*Math.PI*2/28,rad=88+(rand()-.5)*9;
+ let w=20+rand()*12,h=7+rand()*5,d=18+rand()*10;
+ let m=ball(Math.cos(a)*rad,-5+rand()*1.5,Math.sin(a)*rad,w,h,d,[0x9db99c,0xaac4a6,0x91ad9c,0xb8c9a7][i%4],scene,2);
+ m.rotation.y=-a;m.castShadow=false;m.receiveShadow=false;
+}
+for(let i=0;i<45;i++){
+ let a=rand()*6.283,rad=29+rand()*42,x=Math.cos(a)*rad,z=Math.sin(a)*rad,h=2.5+rand()*3;
+ let trunk=cyl(x,h*.5-1.2,z,.13,.24,h,0x987653,scene,12);trunk.castShadow=false;
+ let crown=ball(x,h-1,z,1.8+rand(),2+rand()*1.4,1.8+rand(),[0x91ad70,0x9fba7c,0x83a36c][i%3],scene,2);crown.castShadow=false;crown.receiveShadow=false;
+}
 for(let i=0;i<18;i++){
  let x=(i%9-4)*8,z=i<9?-17:24,h=3+rand()*2;
  let wallColor=[0xdcc9a5,0xe1d2b7,0xc7d1b6][i%3],roofColor=[0xa86e51,0x789487,0x9b8068][i%3];
