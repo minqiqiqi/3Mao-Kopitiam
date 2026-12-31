@@ -573,20 +573,21 @@ const villagePond=groupNew(()=>{
   let pebble=ball(px,.12,pz,.42+(stoneIndex%3)*.10,.18,.34,[0xd8cbb0,0xc8bea6,0xe5d9c1][stoneIndex%3],scene);
   pebble.rotation.y=angle;
  }
- // Footbridge across the narrow middle of the pond.
+ // Footbridge shifted to the clear western side of the pond, away from the tree.
+ const bridgeX=-4.35;
  for(let plank=0;plank<9;plank++){
   let pz=34.0+plank*.88;
-  box(0,.55,pz,3.15,.20,.78,plank%2?0xb87955:0xc58c63,scene);
+  box(bridgeX,.55,pz,3.15,.20,.78,plank%2?0xb87955:0xc58c63,scene);
   for(let railSide of [-1,1]){
-   cyl(railSide*1.52,.96,pz,.065,.08,.88,0x98704f,scene,12);
+   cyl(bridgeX+railSide*1.52,.96,pz,.065,.08,.88,0x98704f,scene,12);
   }
  }
  for(let railSide of [-1,1]){
-  box(railSide*1.52,1.02,37.5,.12,.13,7.65,0xb87955,scene);
+  box(bridgeX+railSide*1.52,1.02,37.5,.12,.13,7.65,0xb87955,scene);
   for(let railPost=0;railPost<5;railPost++){
    let pz=34.5+railPost*1.5;
-   cyl(railSide*1.52,1.25,pz,.075,.09,.52,0x98704f,scene,12);
-   ball(railSide*1.52,1.54,pz,.12,.12,.12,0xd2a477,scene);
+   cyl(bridgeX+railSide*1.52,1.25,pz,.075,.09,.52,0x98704f,scene,12);
+   ball(bridgeX+railSide*1.52,1.54,pz,.12,.12,.12,0xd2a477,scene);
   }
  }
  // Reeds and broad lily pads soften the pond edge.
