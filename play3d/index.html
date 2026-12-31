@@ -150,6 +150,7 @@ function endDay(){
  s.stats.lost+=s.orders.filter(o=>!['dirty','clean'].includes(o.stage)).length;
  s.orders=[];s.recipe=null;s.event=null;tray=[];selectedOrder=null;
  s.workers.forEach(w=>{delete w.task});
+ for(const built of s.marketShops||[]){const shop=marketCatalog.find(v=>v.id===built.type);if(shop&&built.stock>=5){built.stock-=5;built.lastIncome=shop.base*built.level;s.money+=built.lastIncome;s.revenue+=built.lastIncome}else built.lastIncome=0;}
  const fee=dailyFees();s.money-=fee.total;s.cost+=fee.total;s.stats.fees+=fee.total;
  s.history.unshift({day:s.day,rev:s.revenue,cost:s.cost,sales:s.stats.sales,lost:s.stats.lost,profit:s.revenue-s.stats.cogs-s.stats.fees-s.stats.expense-s.stats.spoil,fees:fee.total});s.history=s.history.slice(0,60);
  buildPreview=null;placing=null;selection=null;$('recipeModal').classList.add('hidden');save();render();showDayPage();notice('今日已打烊并保存。');
