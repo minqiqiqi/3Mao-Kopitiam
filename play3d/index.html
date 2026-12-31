@@ -51,7 +51,7 @@ body.world3d{overflow:hidden}
 @media(max-width:760px){.world3d header{gap:6px;top:5px;left:5px;right:5px;padding:6px}.world3d header h1{display:none}.world3d .stats{width:auto;order:0;gap:8px}.world3d .stats #cash{font-size:16px}.world3d .topright{margin-left:auto}.world3d aside{top:66px;bottom:70px;right:5px;width:305px}.world3d aside nav{grid-template-columns:repeat(3,39px)}.world3d aside nav button{width:39px;height:39px}.world3d .bottom{padding:8px}.world3d .camera{bottom:74px}}
 </style></head>
 <body class="world3d">
-<header><h1>☕ 3Mao Kopitiam <small>α 0.7.0</small></h1><div class="stats"><div><small>现金</small><span id="cash">RM 0.00</span></div><div><small id="mode">模式</small><b id="clock">DAY 1</b></div><div><small>店铺口碑</small><b id="rep">★ 3.5</b></div><div><small>今日结账</small><b id="sales">0 份</b></div></div><div class="topright"><span id="pauseBadge" class="badge hidden paused">已暂停</span><button id="recoverBtn" class="hidden warn" onclick="recoverGame()">恢复游戏</button><button id="pauseBtn" onclick="setSpeed(speed?0:1)">暂停</button><button id="fast2" onclick="setSpeed(2)">2×</button><button id="fast4" onclick="setSpeed(4)">4×</button><button aria-label="存档" title="存档" onclick="save();notice('已保存游戏。')">💾</button></div></header>
+<header><h1>☕ 3Mao Kopitiam <small>α 0.9.3</small></h1><div class="stats"><div><small>现金</small><span id="cash">RM 0.00</span></div><div><small id="mode">模式</small><b id="clock">DAY 1</b></div><div><small>店铺口碑</small><b id="rep">★ 3.5</b></div><div><small>今日结账</small><b id="sales">0 份</b></div></div><div class="topright"><span id="pauseBadge" class="badge hidden paused">已暂停</span><button id="recoverBtn" class="hidden warn" onclick="recoverGame()">恢复游戏</button><button id="pauseBtn" onclick="setSpeed(speed?0:1)">暂停</button><button id="fast2" onclick="setSpeed(2)">2×</button><button id="fast4" onclick="setSpeed(4)">4×</button><button aria-label="存档" title="存档" onclick="save();notice('已保存游戏。')">💾</button></div></header>
 <main class="shell"><section class="scene"><canvas id="map" aria-label="茶室经营地图"></canvas><small id="worldFallback">3D 加载中 · 当前可使用经营地图</small><div class="overlay"><b id="sceneTitle">营业中</b><small id="sceneHint">点击顾客、炉灶和收银台开始经营。</small></div><div class="camera"><button onclick="zoomAt(1.2)">＋</button><button onclick="zoomAt(1/1.2)">−</button><button onclick="resetCamera()" title="回到全景">⌂</button></div><div class="bottom"><div class="log"><small>茶室动态</small><span id="log">先让第一位顾客坐下吧！</span></div><button id="trayBtn" onclick="selectReady()">托盘 0/2</button></div></section><aside><nav id="tabs"></nav><div id="panel"></div></aside></main>
 <div id="start" class="modal"><div><h1>三毛茶室</h1><div class="start-cats"><span class="art art-cat" style="background-position:33.333% 0%"></span><span class="art art-cat" style="background-position:0% 0%"></span><span class="art art-cat" style="background-position:66.667% 0%"></span></div><p class="muted">从两张桌子开始，把小茶室慢慢变成美食中心。</p><button class="primary" id="resumeBtn" onclick="resume()">继续存档</button><button onclick="start('休闲')"><b>休闲模式</b><br><small>RM1,000 起步 · 食材不过期 · 低成本、无破产</small></button><button onclick="start('真实')"><b>真实经营</b><br><small>RM500 起步 · 口碑、成本、保质期、员工工资及设备磨损</small></button></div></div>
 <div id="dayModal" class="modal day-dialog hidden" role="dialog" aria-modal="true" aria-label="营业日"><div id="dayContent"></div></div><div id="recipeModal" class="modal recipe-dialog hidden" role="dialog" aria-modal="true" aria-label="手动烹饪"><div id="recipeContent"></div></div><script>
@@ -505,9 +505,13 @@ const roadsideGarden=groupNew(()=>{
  for(let x of [-16,-11,-6,6,11,16]){
   box(x,.24,14.75,4.2,.42,1.05,0x9eae79);
   box(x,.47,14.75,4.05,.12,.94,0xb87955);
+  // Dark soft soil and broad leaves make each raised bed read as a planted clay garden.
+  box(x,.555,14.75,3.86,.055,.78,0x75634b,scene);
   for(let j=0;j<7;j++){
    let px=x-1.65+j*.55,py=.82+(j%2)*.08;
    cyl(px,.62,14.75,.035,.045,.48,0x66844d,scene,12);
+   ball(px-.12,.72,14.62,.20,.10,.27,[0x789b60,0x8eaa70,0x6d8d55][j%3],scene);
+   ball(px+.12,.72,14.88,.20,.10,.27,[0x8eaa70,0x789b60,0x6d8d55][j%3],scene);
    ball(px,py,14.75,.22,.25,.22,[0xd98e83,0xe8c477,0x9ab77b,0xc3a2c9][(j+Math.abs(x))%4],scene);
    ball(px+.12,py-.08,14.88,.10,.12,.10,0xf0dfc1,scene);
   }
