@@ -699,6 +699,78 @@ const catVillageLife=groupNew(()=>{
  }
 });
 
+
+ // A dedicated cat playground and picnic corner complete the neighbourhood.
+ const catPlayPark=groupNew(()=>{
+  // A winding path links the square to the park entrance.
+  for(let stone=0;stone<9;stone++){
+   let z=-31-stone*1.25,x=Math.sin(stone*.42)*1.6;
+   ball(x,.08,z,1.05,.09,.72,stone%2?0xd8cbb0:0xe8d9bd,scene);
+  }
+  // Soft oval play lawn with a low rounded border.
+  ball(0,.02,-42.5,11.2,.18,7.1,0x91ad72,scene);
+  ball(0,.13,-42.5,10.55,.10,6.45,0xa8bf83,scene);
+  // Cat-ear climbing house with a small slide.
+  box(-3.2,1.15,-43.0,2.6,2.2,2.2,0xe7c9a9,scene);
+  box(-3.2,2.28,-43.0,2.9,.22,2.5,0xb87955,scene);
+  for(let earSide of [-1,1]){
+   let ear=mesh(new T.ConeGeometry(.48,1.15,4),0xb87955,-3.2+earSide*.82,3.02,-42.15);
+   ear.rotation.y=Math.PI/4;
+  }
+  box(-3.2,1.05,-41.82,1.25,1.85,.12,0x8ebbb0,scene);
+  let slide=box(-1.55,.62,-41.15,1.25,.14,2.35,0xd98e83,scene);
+  slide.rotation.x=-.30;
+  for(let railSide of [-1,1])box(-1.55+railSide*.62,.86,-41.15,.10,.42,2.35,0xf0dfc1,scene);
+  // A pair of swings beneath a timber frame.
+  for(let side of [-1,1]){
+   let sx=2.55+side*1.55;
+   cyl(sx,1.75,-43.0,.09,.12,3.35,0x98704f,scene,16);
+   box(sx,3.42,-43.0,.14,.14,3.35,0xb87955,scene);
+   for(let chainSide of [-1,1]){
+    cyl(sx+chainSide*.52,2.45,-43.0,.025,.03,1.85,0x98704f,scene,10);
+   }
+   box(sx,.98,-43.0,.95,.14,.52,0xd6b66f,scene);
+  }
+  // Round sandbox with toy balls and a tiny paw-shaped sandcastle.
+  cyl(0,.22,-46.1,2.45,2.45,.34,0xb87955,scene,32);
+  cyl(0,.40,-46.1,2.20,2.20,.08,0xe8d2a7,scene,32);
+  for(let toy=0;toy<5;toy++){
+   let a=toy*Math.PI*2/5;
+   ball(Math.cos(a)*1.12,.55,-46.1+Math.sin(a)*1.12,.22,.20,.22,[0xd98e83,0x8ebbb0,0xe8c477,0xd6b8dc,0x91ad72][toy],scene);
+  }
+  box(0,.72,-46.1,.82,.48,.72,0xd9b98a,scene);
+  for(let towerSide of [-1,1])cyl(towerSide*.34,.98,-46.1,.18,.18,.30,0xd9b98a,scene,12);
+  // Picnic table, stools and a shaded cat-tail parasol.
+  box(6.1,.95,-42.4,3.0,.18,1.25,0xb87955,scene);
+  for(let tableSide of [-1,1])box(6.1+tableSide*1.08,.48,-42.4,.16,.92,.16,0x98704f,scene);
+  for(let stoolSide of [-1,1]){
+   cyl(6.1+stoolSide*2.25,.48,-42.4,.42,.46,.24,0x8eaa70,scene,20);
+   cyl(6.1+stoolSide*2.25,.25,-42.4,.08,.10,.42,0x98704f,scene,12);
+  }
+  cyl(6.1,2.05,-42.4,.055,.07,2.1,0x98704f,scene,12);
+  let canopy=ball(6.1,3.08,-42.4,2.25,.48,2.05,0xd98e83,scene);
+  for(let canopyEar of [-1,1])mesh(new T.ConeGeometry(.40,.78,4),0xd98e83,6.1+canopyEar*1.3,3.38,-42.4);
+  // Flower beds, warm bollard lights and a park welcome sign.
+  for(let gardenSide of [-1,1]){
+   let gx=gardenSide*9.15;
+   box(gx,.20,-42.4,1.05,.32,5.2,0xb87955,scene);
+   for(let bloom=0; bloom<6; bloom++){
+    let bz=-44.6+bloom*.86;
+    ball(gx,.48,bz,.24,.28,.24,[0xd98e83,0xe8c477,0x9ab77b][bloom%3],scene);
+   }
+   for(let post=0;post<5;post++){
+    let pz=-44.5+post*1.05;
+    cyl(gardenSide*10.1,.52,pz,.07,.08,.92,0x98704f,scene,12);
+    ball(gardenSide*10.1,1.02,pz,.12,.12,.12,0xd2a477,scene);
+   }
+  }
+  box(0,1.30,-35.5,3.1,2.05,.20,0x98704f,scene);
+  box(0,1.36,-35.34,2.78,1.68,.08,0xe8d9bd,scene);
+  ball(-1.0,1.48,-35.25,.22,.22,.08,0xd88983,scene);
+  ball(0,1.48,-35.25,.22,.22,.08,0xe8c477,scene);
+  ball(1.0,1.48,-35.25,.22,.22,.08,0x8ebbb0,scene);
+ });
+
 // A quiet village pond with a little timber footbridge, stepping stones and water plants.
 const villagePond=groupNew(()=>{
  ball(0,-.08,37.5,10.8,.22,6.2,0x8d9d72,scene);
