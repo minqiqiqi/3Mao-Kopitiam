@@ -886,6 +886,7 @@ const villagePond=groupNew(()=>{
    // Cat-ear signboard above each stall.
    box(x,3.72,z+1.98,2.75,.72,.16,0x98704f,scene);
    box(x,3.74,z+2.08,2.48,.50,.06,stall.roof,scene);
+   const entrancePick=box(x,1.55,z+2.28,4.4,2.1,.10,stall.roof,scene);entrancePick.userData.sceneTarget=['flower','bakery','plant'][stall.kind];
    for(let earSide of [-1,1]){
     let ear=mesh(new T.ConeGeometry(.32,.68,4),stall.roof,x+earSide*.88,4.35,z+2.0);
     ear.rotation.y=Math.PI/4;
@@ -936,7 +937,100 @@ const villagePond=groupNew(()=>{
    }
   }
  });
-
+ 
+// Alpha 3.0 — enterable shop interiors. These are visual scenes; management data remains in the existing systems.
+const interiorRooms={};
+function makeInterior(kind){
+ const g=new T.Group();scene.add(g);g.visible=false;
+ const palettes={
+  cafe:{wall:0xf1dfc4,accent:0x789985,wood:0xb87955},
+  flower:{wall:0xf2dcd4,accent:0xd98e83,wood:0xb87955},
+  bakery:{wall:0xf1e4c9,accent:0xd9a66e,wood:0xb87955},
+  plant:{wall:0xe0e8d6,accent:0x8eaa70,wood:0x98704f}
+ };
+ const p=palettes[kind],W=13,D=10;
+ box(0,-.18,0,W,.32,D,0xe8d9bd,g);
+ box(0,3.7,-D/2,W,7,.24,p.wall,g);
+ box(-W/2,3.7,0,.24,7,D,p.wall,g);
+ box(W/2,3.7,0,.24,7,D,p.wall,g);
+ box(0,7.2,0,W,.22,D,0xe8d9bd,g);
+ box(0,3.25,-D/2+.2,W-.5,.16,.22,p.wood,g);
+ // Large rear window with rounded timber frame.
+ box(0,3.8,-D/2+.17,5.3,2.25,.12,p.accent,g);
+ box(0,3.8,-D/2+.08,4.85,1.82,.08,0xc7ded5,g);
+ box(0,3.8,-D/2+.01,.12,1.85,.10,p.wood,g);
+ box(0,3.8,-D/2+.01,4.9,.12,.10,p.wood,g);
+ // Service counter and warm display.
+ box(0,1.15,1.0,8.0,1.55,1.0,p.wood,g);
+ box(0,1.98,.94,8.2,.18,1.12,0xe8c99c,g);
+ box(0,2.12,.94,7.7,.10,.88,p.accent,g);
+ for(let x of [-3,-1.5,0,1.5,3]){
+  if(kind==='flower'||kind==='plant'){
+   cyl(x,2.45,1.0,.25,.28,.35,0xb87955,g,18);
+   ball(x,2.92,1.0,.32,.48,.30,[0xd98e83,0xe8c477,0x9ab77b,0x8eaa70][Math.abs(Math.round(x))%4],g);
+   for(let k=0;k<3;k++){let a=k*2.1;ball(x+Math.cos(a)*.25,3.05,1+Math.sin(a)*.2,.13,.17,.13,p.accent,g)}
+  }else{
+   ball(x,2.42,1.0,.42,.27,.35,kind==='bakery'?0xe8c477:0xd9b98a,g);
+   ball(x+.05,2.62,1.04,.18,.08,.18,0xf4e5ce,g);
+  }
+ }
+ // Side shelves, jars and decorative stock.
+ for(let side of [-1,1]){
+  box(side*5.45,2.05,-.3,.65,3.5,6.7,p.wood,g);
+  for(let level=0;level<3;level++){
+   box(side*5.08,1.0+level*1.18,-.3,.85,.12,6.1,0xe8c99c,g);
+   for(let n=0;n<4;n++){
+    let z=-2.45+n*1.42;
+    if(kind==='flower'||kind==='plant'){
+     cyl(side*5.05,1.3+level*1.18,z,.18,.21,.27,0xb87955,g,14);
+     ball(side*5.05,1.65+level*1.18,z,.22,.35,.22,[0x8eaa70,0x9ab77b,0xd98e83,0xe8c477][n],g);
+    }else{
+     box(side*5.05,1.35+level*1.18,z,.58,.48,.52,[0xe8c477,0xd98e83,0xd9b98a,0x9ab77b][n],g);
+    }
+   }
+  }
+ }
+ // Pendant lights and a rug make the rooms feel distinct and cozy.
+ for(let x of [-3.5,0,3.5]){
+  cyl(x,6.3,0,.045,.05,1.1,p.wood,g,12);
+  cyl(x,5.72,0,.48,.58,.22,0xe8c477,g,24);
+  ball(x,5.55,0,.27,.25,.27,0xffe9ad,g);
+ }
+ ball(0,.025,3.6,3.4,.06,1.15,kind==='flower'?0xe9c5bd:kind==='plant'?0xc2d2ad:0xd8c4a4,g);
+ return g;
+}
+interiorRooms.cafe=makeInterior('cafe');
+interiorRooms.flower=makeInterior('flower');
+interiorRooms.bakery=makeInterior('bakery');
+interiorRooms.plant=makeInterior('plant');
+let activeInterior=null,previousCamera=null;
+const sceneBack=document.createElement('button');
+sceneBack.textContent='← 返回小镇';sceneBack.type='button';
+Object.assign(sceneBack.style,{position:'absolute',zIndex:'20',top:'14px',left:'14px',display:'none',padding:'11px 17px',border:'2px solid #b99a72',borderRadius:'18px',background:'#fff7e8',color:'#594735',font:'600 15px system-ui',boxShadow:'0 3px 12px #59473533'});
+host.appendChild(sceneBack);
+function enterInterior(kind){
+ if(!interiorRooms[kind])return;
+ if(kind!=='cafe'&&!api.getState().s?.marketShops?.some(v=>v.type===kind)){return}
+ if(activeInterior)return;
+ previousCamera={position:camera.position.clone(),target:controls.target.clone()};
+ activeInterior=kind;
+ // Keep lighting, sky and ground; hide all town props and the working cafe floor.
+ for(const o of scene.children)o.visible=[sun,sky,worldGround,interiorRooms[kind]].includes(o);
+ interiorRooms[kind].visible=true;
+ camera.position.set(15,12,17);controls.target.set(0,2.4,0);controls.update();
+ sceneBack.style.display='block';
+}
+function leaveInterior(){
+ if(!activeInterior)return;
+ activeInterior=null;
+ for(const o of scene.children)o.visible=true;
+ for(const g of Object.values(interiorRooms))g.visible=false;
+ if(previousCamera){camera.position.copy(previousCamera.position);controls.target.copy(previousCamera.target);controls.update()}
+ sceneBack.style.display='none';previousCamera=null;
+}
+sceneBack.addEventListener('click',leaveInterior);
+leftShop.userData.sceneTarget='cafe';rightShop.userData.sceneTarget='cafe';
+ 
 const clouds=[];
 for(let i=0;i<14;i++){
  let a=i*6.283/14,rad=48+rand()*62,g=new T.Group();
@@ -1277,14 +1371,14 @@ r.domElement.addEventListener('pointerdown',e=>{held.set(e.pointerId,[e.clientX,
 r.domElement.addEventListener('pointermove',e=>{if(tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>8)tap=null});
 r.domElement.addEventListener('pointercancel',()=>{held.clear();tap=null});
 r.domElement.addEventListener('pointerup',e=>{held.delete(e.pointerId);if(!tap||held.size){tap=null;return}tap=null;const st=api.getState();if(!st.s)return;const rect=r.domElement.getBoundingClientRect();mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);
- let objects=picks.slice();if(st.tab!=='build'){for(let a of actors.values())if(a.root.visible)objects.push(a.root);objects.push(...fixtureMarks.values())}
+ let objects=picks.slice();if(st.tab!=='build'){for(let a of actors.values())if(a.root.visible)objects.push(a.root);objects.push(...fixtureMarks.values(),leftShop,rightShop,catMarketStreet)}
  let hit=ray.intersectObjects(objects,true)[0];if(!hit)return;
- let node=hit.object;while(node&&node!==scene){if(node.userData.pick){let p=node.userData.pick;api.click(p.x,p.y,p.h);return}let a=[...actors.values()].find(a=>a.root===node);if(a){api.click(...a.tile,a.hit);return}node=node.parent}
+ let node=hit.object;while(node&&node!==scene){if(node.userData.sceneTarget){enterInterior(node.userData.sceneTarget);return}if(node.userData.pick){let p=node.userData.pick;api.click(p.x,p.y,p.h);return}let a=[...actors.values()].find(a=>a.root===node);if(a){api.click(...a.tile,a.hit);return}node=node.parent}
 });
 let time=0,last=performance.now(),lastSize=[0,0];
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(w&&h&&(w!==lastSize[0]||h!==lastSize[1])){lastSize=[w,h];camera.aspect=w/h;camera.updateProjectionMatrix();r.setSize(w,h,false)}}
 let cameraButtons=document.querySelectorAll('.camera button');cameraButtons[0].onclick=()=>camera.position.lerp(controls.target,.16);cameraButtons[1].onclick=()=>camera.position.lerp(controls.target,-.16);cameraButtons[2].onclick=()=>fit(true);
-api.setActive();r.setAnimationLoop(now=>{try{resize();let st=api.getState(),dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(st.s){rebuild(st);syncActors(st,st.speed?dt:0,now);syncFixtures(st);catMarketStreet.visible=!!st.s.marketShops?.length;if(st.speed)time+=dt;let night=st.s.dayPhase==='closed'||st.s.min>1140;sun.intensity=night?1.55:3;van.position.set(((time*1.8+15)%36)-18,.1,11.4+roadGroup.position.z);clouds.forEach(o=>o.g.position.x=o.x+Math.sin(time*.018)*5)}else{syncActors(st,0,now);syncFixtures(st);if(shopGroup.children.length){clearGroup(shopGroup);shopKey='';picks=[]}}controls.update();r.render(scene,camera)}catch(e){console.error('3D render fallback',e);r.setAnimationLoop(null);r.domElement.remove();window.world3DActive=false;document.getElementById('map').style.display='';document.getElementById('worldFallback').classList.remove('hidden');api.setFallback('3D 渲染错误：'+(e?.message||String(e))+'。请截图反馈。')}});
+api.setActive();r.setAnimationLoop(now=>{try{resize();let st=api.getState(),dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(st.s){rebuild(st);syncActors(st,st.speed?dt:0,now);syncFixtures(st);catMarketStreet.visible=!!st.s.marketShops?.length;if(activeInterior){for(let g of Object.values(interiorRooms))g.visible=g===interiorRooms[activeInterior];}if(st.speed)time+=dt;let night=st.s.dayPhase==='closed'||st.s.min>1140;sun.intensity=night?1.55:3;van.position.set(((time*1.8+15)%36)-18,.1,11.4+roadGroup.position.z);clouds.forEach(o=>o.g.position.x=o.x+Math.sin(time*.018)*5)}else{syncActors(st,0,now);syncFixtures(st);if(shopGroup.children.length){clearGroup(shopGroup);shopKey='';picks=[]}}controls.update();r.render(scene,camera)}catch(e){console.error('3D render fallback',e);r.setAnimationLoop(null);r.domElement.remove();window.world3DActive=false;document.getElementById('map').style.display='';document.getElementById('worldFallback').classList.remove('hidden');api.setFallback('3D 渲染错误：'+(e?.message||String(e))+'。请截图反馈。')}});
 
 } catch (e) {
  console.error('3D world initialization failed:', e);
