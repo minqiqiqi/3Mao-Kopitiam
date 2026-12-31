@@ -467,7 +467,6 @@ const streetDetails=groupNew(()=>{
  // Planter pots and soft foliage along the shopfront.
  for(let x of [-12,-5,5,12]){
   let pot=new T.Group();scene.add(pot);pot.position.set(x,.08,5.9);
-  let pot=new T.Group();scene.add(pot);pot.position.set(x,.08,5.9);
   cyl(0,.30,0,.42,.48,.52,0xb87955,pot,24);
   cyl(0,.57,0,.44,.44,.10,0xd69a70,pot,24);
   for(let j=0;j<5;j++){let a=j*1.257;ball(Math.cos(a)*.28,.92+(j%2)*.12,Math.sin(a)*.28,.27,.38,.26,[0x789b61,0x91ad70,0xa6bc82][j%3],pot)}
