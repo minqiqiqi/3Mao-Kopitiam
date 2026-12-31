@@ -594,10 +594,6 @@ const catVillage=groupNew(()=>{
    let z=-12+path*1.42,x=Math.sin(path*.22)*1.35;
    ball(x,.08,z,1.02,.09,.72,path%3?0xd8cbb0:0xe8d9bd,scene);
   }
-  for(let path=0;path<13;path++){
-   let z=25+path*1.02,x=Math.sin(path*.28)*1.10;
-   ball(x,.08,z,1.02,.09,.72,path%3?0xd8cbb0:0xe8d9bd,scene);
-  }
   // A round paw-print plaza with a tiny fountain in the centre.
   cyl(0,.16,2.2,5.2,5.2,.22,0xb7a58a,scene,48);
   cyl(0,.29,2.2,4.85,4.85,.12,0xe8d9bd,scene,48);
@@ -647,6 +643,7 @@ const catVillage=groupNew(()=>{
    box(bedSide*7.55,.48,2.18,.10,.12,4.85,0xb87955,scene);
   }
  });
+catVillageSquare.position.z=-28;
 
 // A quiet village pond with a little timber footbridge, stepping stones and water plants.
 const villagePond=groupNew(()=>{
