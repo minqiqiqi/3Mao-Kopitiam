@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+try {
 const api=window.kopitiam3D, host=document.querySelector('.scene');
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(37,1,.1,450);
 camera.position.set(18,19,23);
@@ -154,3 +155,10 @@ let time=0,last=performance.now(),lastSize=[0,0];
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(w&&h&&(w!==lastSize[0]||h!==lastSize[1])){lastSize=[w,h];camera.aspect=w/h;camera.updateProjectionMatrix();r.setSize(w,h,false)}}
 let cameraButtons=document.querySelectorAll('.camera button');cameraButtons[0].onclick=()=>camera.position.lerp(controls.target,.16);cameraButtons[1].onclick=()=>camera.position.lerp(controls.target,-.16);cameraButtons[2].onclick=()=>fit(true);
 api.setActive();r.setAnimationLoop(now=>{try{resize();let st=api.getState(),dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(st.s){rebuild(st);syncActors(st,st.speed?dt:0,now);syncFixtures(st);if(st.speed)time+=dt;let night=st.s.dayPhase==='closed'||st.s.min>1140;sun.intensity=night?1.55:3;van.position.set(((time*1.8+15)%36)-18,.1,11.4+roadGroup.position.z);clouds.forEach(o=>o.g.position.x=o.x+Math.sin(time*.018)*5)}else{syncActors(st,0,now);syncFixtures(st);if(shopGroup.children.length){clearGroup(shopGroup);shopKey='';picks=[]}}controls.update();r.render(scene,camera)}catch(e){console.error('3D render fallback',e);r.setAnimationLoop(null);r.domElement.remove();window.world3DActive=false;document.getElementById('map').style.display='';document.getElementById('worldFallback').classList.remove('hidden');api.setFallback('3D 渲染错误：'+(e?.message||String(e))+'。请截图反馈。')}});
+
+} catch (e) {
+ console.error('3D world initialization failed:', e);
+ const box=document.getElementById('worldFallback');
+ if(box){box.classList.remove('hidden');box.textContent='3D 场景初始化错误：'+(e?.stack||e?.message||String(e));}
+ const map=document.getElementById('map');if(map)map.style.display='';
+}
