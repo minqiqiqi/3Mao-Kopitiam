@@ -51,7 +51,7 @@ body.world3d{overflow:hidden}
 @media(max-width:760px){.world3d header{gap:6px;top:5px;left:5px;right:5px;padding:6px}.world3d header h1{display:none}.world3d .stats{width:auto;order:0;gap:8px}.world3d .stats #cash{font-size:16px}.world3d .topright{margin-left:auto}.world3d aside{top:66px;bottom:70px;right:5px;width:305px}.world3d aside nav{grid-template-columns:repeat(3,39px)}.world3d aside nav button{width:39px;height:39px}.world3d .bottom{padding:8px}.world3d .camera{bottom:74px}}
 </style></head>
 <body class="world3d">
-<header><h1>☕ 3Mao Kopitiam <small>α 1.0.0</small></h1><div class="stats"><div><small>现金</small><span id="cash">RM 0.00</span></div><div><small id="mode">模式</small><b id="clock">DAY 1</b></div><div><small>店铺口碑</small><b id="rep">★ 3.5</b></div><div><small>今日结账</small><b id="sales">0 份</b></div></div><div class="topright"><span id="pauseBadge" class="badge hidden paused">已暂停</span><button id="recoverBtn" class="hidden warn" onclick="recoverGame()">恢复游戏</button><button id="pauseBtn" onclick="setSpeed(speed?0:1)">暂停</button><button id="fast2" onclick="setSpeed(2)">2×</button><button id="fast4" onclick="setSpeed(4)">4×</button><button aria-label="存档" title="存档" onclick="save();notice('已保存游戏。')">💾</button></div></header>
+<header><h1>☕ 3Mao Kopitiam <small>α 1.1.0</small></h1><div class="stats"><div><small>现金</small><span id="cash">RM 0.00</span></div><div><small id="mode">模式</small><b id="clock">DAY 1</b></div><div><small>店铺口碑</small><b id="rep">★ 3.5</b></div><div><small>今日结账</small><b id="sales">0 份</b></div></div><div class="topright"><span id="pauseBadge" class="badge hidden paused">已暂停</span><button id="recoverBtn" class="hidden warn" onclick="recoverGame()">恢复游戏</button><button id="pauseBtn" onclick="setSpeed(speed?0:1)">暂停</button><button id="fast2" onclick="setSpeed(2)">2×</button><button id="fast4" onclick="setSpeed(4)">4×</button><button aria-label="存档" title="存档" onclick="save();notice('已保存游戏。')">💾</button></div></header>
 <main class="shell"><section class="scene"><canvas id="map" aria-label="茶室经营地图"></canvas><small id="worldFallback">3D 加载中 · 当前可使用经营地图</small><div class="overlay"><b id="sceneTitle">营业中</b><small id="sceneHint">点击顾客、炉灶和收银台开始经营。</small></div><div class="camera"><button onclick="zoomAt(1.2)">＋</button><button onclick="zoomAt(1/1.2)">−</button><button onclick="resetCamera()" title="回到全景">⌂</button></div><div class="bottom"><div class="log"><small>茶室动态</small><span id="log">先让第一位顾客坐下吧！</span></div><button id="trayBtn" onclick="selectReady()">托盘 0/2</button></div></section><aside><nav id="tabs"></nav><div id="panel"></div></aside></main>
 <div id="start" class="modal"><div><h1>三毛茶室</h1><div class="start-cats"><span class="art art-cat" style="background-position:33.333% 0%"></span><span class="art art-cat" style="background-position:0% 0%"></span><span class="art art-cat" style="background-position:66.667% 0%"></span></div><p class="muted">从两张桌子开始，把小茶室慢慢变成美食中心。</p><button class="primary" id="resumeBtn" onclick="resume()">继续存档</button><button onclick="start('休闲')"><b>休闲模式</b><br><small>RM1,000 起步 · 食材不过期 · 低成本、无破产</small></button><button onclick="start('真实')"><b>真实经营</b><br><small>RM500 起步 · 口碑、成本、保质期、员工工资及设备磨损</small></button></div></div>
 <div id="dayModal" class="modal day-dialog hidden" role="dialog" aria-modal="true" aria-label="营业日"><div id="dayContent"></div></div><div id="recipeModal" class="modal recipe-dialog hidden" role="dialog" aria-modal="true" aria-label="手动烹饪"><div id="recipeContent"></div></div><script>
@@ -521,6 +521,41 @@ for(let i=0;i<18;i++){
  }
  box(x,h*.34,z+2.80,.82,1.22,.10,0x987052);
  box(x,h*.34,z+2.87,.66,1.05,.05,0xc7a77e);
+ // Layered roof ridge, chimney and a small covered porch give each cottage a distinct silhouette.
+ box(x,h+.20,z,6.35,.18,6.02,0x765a49);
+ box(x,h+.48,z,6.08,.18,5.78,roofColor);
+ box(x-1.95,h+.72,z-.65,.72,1.18,.72,0xb87955);
+ box(x-1.95,h+1.34,z-.65,.86,.16,.86,0xd6c3a3);
+ box(x,h*.48,z+3.22,2.35,.16,.92,0x98704f);
+ box(x,h*.48+.50,z+3.62,2.35,.12,.12,0x98704f);
+ for(let porchSide of [-1,1]){
+  box(x+porchSide*1.02,h*.48+.22,z+3.22,.13,.55,.13,0xb87955);
+  box(x+porchSide*1.02,h*.48+.52,z+3.22,.20,.12,.20,0xd5ad7d);
+ }
+ // Flower boxes, porch steps and a short garden path.
+ for(let windowSide of [-1,1]){
+  box(x+windowSide*1.42,h*.62-.62,z+2.98,1.12,.16,.34,0xb87955);
+  for(let bloom=0; bloom<3; bloom++){
+   ball(x+windowSide*1.42+(bloom-1)*.30,h*.62-.48,z+3.02,.12,.13,.12,[0xd98e83,0xe8c477,0x9ab77b][(i+bloom)%3]);
+  }
+ }
+ box(x,h*.48-.08,z+3.95,2.0,.12,.55,0xd8c8ad);
+ for(let pathStone=0;pathStone<4;pathStone++){
+  let pathX=x+(pathStone%2?-.34:.34),pathZ=z+4.35+Math.floor(pathStone/2)*.55;
+  ball(pathX,.10,pathZ,.32,.08,.26,0xd8cbb0);
+ }
+ // Low timber garden fence and two rounded shrubs frame the cottage.
+ for(let fenceSide of [-1,1]){
+  let fenceX=x+fenceSide*3.55;
+  for(let post=0;post<4;post++){
+   let postZ=z+1.6+post*.85;
+   cyl(fenceX,.48,postZ,.075,.09,.92,0x98704f,scene,12);
+   ball(fenceX,.98,postZ,.12,.12,.12,0xd2a477);
+  }
+  box(fenceX,.48,z+2.88,.12,.12,3.35,0xb87955);
+  box(fenceX,.76,z+2.88,.12,.12,3.35,0xd1a078);
+  ball(x+fenceSide*3.0,.72,z+3.65,.68,.72,.65,[0x8eaa70,0x9fba7c][(i+fenceSide+1)%2]);
+ }
 }const clouds=[];
 for(let i=0;i<14;i++){
  let a=i*6.283/14,rad=48+rand()*62,g=new T.Group();
