@@ -63,7 +63,7 @@ const events=['大猫把一份订单吃掉了。','啡咖买了一头迷你长�
 const roles=['主厨','服务员','收银员','清洁员'],tabs=[['orders','营业'],['menu','菜单'],['recipes','食谱'],['guests','顾客'],['stock','采购'],['staff','员工'],['build','建造'],['book','图鉴'],['finance','财务']];
 const ST={new:'等待点餐',accepted:'等待制作',cook:'员工烹饪中',manual:'亲手烹饪中',ready:'待取餐',deliver:'送餐中',eat:'用餐中',pay:'等待付款',cash:'结账中',dirty:'待清洁',clean:'清洁中'};
 const ICON={new:'!',accepted:'菜',cook:'煮',manual:'厨',ready:'取',deliver:'…',eat:'吃',pay:'RM',cash:'…',dirty:'扫',clean:'…'};
-const key='3mao-v1',VERSION=3;
+const key='3mao-v1',VERSION=4;
 let s=null,speed=1,tab='orders',zoom=1,panX=0,panY=0,placing=null,buildPreview=null,selection=null,tray=[],hits=[],lastTick=performance.now(),pointers=new Map(),drag=null,pinch=0,selectedOrder=null,frozenFrac=0,lastNavHtml='',lastPanelSignature='',panelPressed=false,renderRevision=0,lastDrawKey='',lastFrame=0,artFailed=false,loopError=null,lastGoodSave=0;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),fmt=n=>'RM '+Number(n||0).toFixed(2),count=t=>s.items.filter(i=>i.t===t).length,real=()=>s.mode==='真实',discount=()=>real()?1:.65;
 function notice(t){$('log').textContent=t}
@@ -76,7 +76,7 @@ function gate(allowDebt=false){if(!s)return false;if(!speed||s.dayPhase!=='open'
 const newStats=()=>({sales:0,lost:0,cogs:0,expense:0,spoil:0,fees:0,tips:0});
 function initialWorkers(){return [{id:1,name:'小猫',role:0,auto:false,x:.6,y:.6,energy:100},{id:2,name:'大猫',role:1,auto:false,x:1.4,y:1.7,energy:100},{id:3,name:'啡咖',role:2,auto:false,x:2.8,y:1.45,energy:100}]}
 function fresh(mode){let land=[];for(let x=0;x<4;x++)for(let y=0;y<3;y++)land.push(x+','+y);return initV3({version:VERSION,dayPhase:'opening',paused:true,mode,money:mode==='真实'?500:1000,day:1,min:420,land,items:[{id:1,x:0,y:0,t:2,r:0,hp:100},{id:2,x:2,y:0,t:6,r:0,hp:100},{id:3,x:0,y:2,t:0,r:0,hp:100},{id:4,x:3,y:2,t:0,r:0,hp:100}],prices:foods.map(f=>f[2]),stock:[12,12,12,0,0,0].map((n,i)=>n?[{q:n,day:1,unit:foods[i][1]}]:[]),orders:[],workers:initialWorkers(),book:[],revenue:0,cost:0,history:[],next:1,nextItem:5,nextWorker:4,ticks:0,rep:70,served:0,stats:newStats(),loan:0,trayLevel:2,market:[1,1,1,1,1,1],event:null})}
-function migrate(old){if(old.version===VERSION)return initV3(old);if(old.version===2)return initV3(old,true);let n=fresh(old.mode);n.dayPhase='open';n.paused=false;for(const k of ['money','day','min','land','items','prices','book','revenue','cost','history','next','ticks'])if(old[k]!=null)n[k]=old[k];n.land=[...new Set([...n.land,...fresh(old.mode).land])];n.items=n.items.map((i,j)=>({...i,id:j+1,hp:100}));n.nextItem=n.items.length+1;n.stock=old.stock.map((q,i)=>q>0?[{q,day:n.day,unit:foods[i][1]}]:[]);n.served=old.auto?15:0;n.workers.forEach(w=>w.auto=!!old.auto);const tables=n.items.filter(i=>i.t===0);n.orders=(old.orders||[]).slice(0,tables.length).map((o,j)=>({id:o.id,f:o.f,price:o.price,table:tables[j].id,stage:o.stage===0?'new':o.stage===1?'ready':'pay',age:0,stove:n.items.find(i=>i.t===2)?.id||null}));n.unlocked=[0,1,2,3,4,5];return initV3(n,true)}
+function migrate(old){if(old.version===VERSION)return initV3(old);if(old.version===3)return initV3(old,true);if(old.version===2)return initV3(old,true);let n=fresh(old.mode);n.dayPhase='open';n.paused=false;for(const k of ['money','day','min','land','items','prices','book','revenue','cost','history','next','ticks'])if(old[k]!=null)n[k]=old[k];n.land=[...new Set([...n.land,...fresh(old.mode).land])];n.items=n.items.map((i,j)=>({...i,id:j+1,hp:100}));n.nextItem=n.items.length+1;n.stock=old.stock.map((q,i)=>q>0?[{q,day:n.day,unit:foods[i][1]}]:[]);n.served=old.auto?15:0;n.workers.forEach(w=>w.auto=!!old.auto);const tables=n.items.filter(i=>i.t===0);n.orders=(old.orders||[]).slice(0,tables.length).map((o,j)=>({id:o.id,f:o.f,price:o.price,table:tables[j].id,stage:o.stage===0?'new':o.stage===1?'ready':'pay',age:0,stove:n.items.find(i=>i.t===2)?.id||null}));n.unlocked=[0,1,2,3,4,5];return initV3(n,true)}
 function start(mode){if(localStorage.getItem(key)&&!confirm('开启新游戏会覆盖现有存档，确定吗？'))return;s=fresh(mode);boot();save()}
 function resume(){try{const old=JSON.parse(localStorage.getItem(key));if(!old)throw Error('empty');s=migrate(old);boot();save();notice(s.dayPhase==='closed'?'上次的结算已保存。':s.dayPhase==='opening'?'准备开店。':s.paused?'营业已暂停。':'继续营业！')}catch(e){console.error(e);notice('无法读取存档，请先备份旧存档。');alert('无法读取存档。')}}
 function boot(){repairState();$('start').classList.add('hidden');$('recipeModal').classList.add('hidden');drawerOpen=false;document.querySelector('aside').classList.remove('drawer-open');speed=s.dayPhase==='open'&&!s.paused?1:0;frozenFrac=0;lastTick=performance.now();tab='orders';tray=[];selection=null;placing=null;buildPreview=null;loopError=null;panelPressed=false;pointers.clear();drag=null;lastDrawKey='';lastPanelSignature='';resetCamera();render();if(s.dayPhase!=='open')showDayPage();else if(s.recipe&&!s.paused)reopenRecipe();else $('dayModal').classList.add('hidden')}
@@ -192,11 +192,47 @@ h+=s.orders.map(o=>{let t=tables().findIndex(i=>i.id===o.table)+1,wait=['new','a
 if(tab==='menu'){h='<h2>菜单定价</h2><div class="tip">'+(real()?'定价过高会让顾客不愿进店；口碑也会影响客流。':'轻松模式对价格不敏感。')+'</div>'+foods.map((f,i)=>!s.unlocked.includes(i)?'':'<div class="card"><div class="line"><b class="order-title">'+thumb('food',i)+f[0]+'</b><input aria-label="'+f[0]+' 售价" type="number" min="0.1" max="999" step=".1" '+(managementBlocked?'disabled':'')+' value="'+s.prices[i]+'" onchange="setPrice('+i+',this.value)"></div><small>进货成本 '+fmt(f[1]*s.market[i])+' · 建议售价 '+fmt(f[2])+'</small></div>').join('')}
 if(tab==='stock'){h='<div class="line"><h2>食材采购</h2><small>'+ (real()?'市场价每日变化':'固定进货价')+'</small></div><div class="tip">'+(real()?'食材按批次先进先出，冰箱可将保质期翻倍；柜子增加仓储容量。':'食材永久保鲜。')+'</div>'+foods.map((f,i)=>{if(!s.unlocked.includes(i))return '';let life=f[4]*(count(3)>0?2:1),old=s.stock[i][0],remaining=old?Math.max(0,life-(s.day-old.day)):0;return '<div class="card"><div class="line"><b>'+f[0]+'</b><span>库存 '+stockCount(i)+'/'+(30+count(7)*20)+'</span></div><small>'+fmt(f[1]*s.market[i])+'/份'+(real()&&old?' · 最早一批剩 '+remaining+' 天':'')+'</small>'+btn('补货 10 份 · '+fmt(f[1]*s.market[i]*10),'buyStock('+i+')',managementBlocked||stockCount(i)>=30+count(7)*20)+'</div>'}).join('')}
 if(tab==='staff'){h='<h2>员工管理</h2><div class="tip">'+(autoUnlocked()?'自动化已解锁：开启指定岗位自动执行对应工作。':'累计结账 '+s.served+'/'+(real()?12:6)+' 份，解锁三只猫的自动化。额外招聘的员工自带自动化。')+'</div>'+s.workers.map(w=>'<div class="card"><div class="line"><b>'+w.name+'</b><span class="stage">'+(w.task?ST[order(w.task.order)?.stage]||'工作中':w.energy<=0?'休息中':'空闲')+'</span></div><div class="line"><select aria-label="'+w.name+'岗位" onchange="assignRole('+w.id+',this.value)" '+(managementBlocked||w.task?'disabled':'')+'>'+roles.map((r,i)=>'<option value="'+i+'" '+(w.role===i?'selected':'')+'>'+r+'</option>').join('')+'</select>'+btn(w.auto?'自动：开':'自动：关','toggleAuto('+w.id+')',managementBlocked||(!w.auto&&!autoUnlocked()&&!w.hired),w.auto?'active':'')+'</div>'+(real()?'<small>体力 '+Math.round(w.energy)+'%</small>'+bar(w.energy):'')+'<small>'+(w.hired?(real()?'工资 RM10/天':'无日薪'):(real()?'自动化工资 RM4/天':'免费工作'))+'</small>'+(w.hired?btn('辞退','dismiss('+w.id+')',managementFrozen||!!w.task,'warn'):'')+'</div>').join('')+'<div class="card"><b>招聘额外员工 · '+fmt(real()?80:35)+'</b><div class="grid">'+roles.map((r,i)=>btn('招聘'+r,'hire('+i+')',managementBlocked||s.workers.length>=10)).join('')+'</div></div><div class="card"><b>托盘容量 '+s.trayLevel+' 份</b>'+btn(s.trayLevel===4?'已升级':'扩容到 4 份 · '+fmt(real()?100:60),'upgradeTray()',managementBlocked||s.trayLevel===4)+'</div>'}
-if(tab==='build'){let i=getItem(selection),price=landPrice();h='<h2>建造与扩建</h2><div class="tip">点击商品或绿色地块预览，点击空地调整位置；确认购买后才扣款。</div>'+previewPanel(managementBlocked)+'<div class="grid build-grid">'+furniture.map((f,i)=>btn(thumb('furniture',i)+'<span>'+f[0]+' · '+fmt(f[1]*discount())+'</span>','chooseFurniture('+i+')',managementBlocked,placing===i?'active':'')).join('')+'</div>'+(placing==='move'?'<div class="card"><b>点击空地移动家具</b>'+btn('取消移动','cancelBuildPreview()',false)+'</div>':'')+(i?'<div class="card"><b>'+furniture[i.t][0]+'</b><small>'+furniture[i.t][2]+'</small>'+(real()&&[2,6].includes(i.t)?'<small>设备状态 '+i.hp+'%</small>'+bar(i.hp)+btn('维修 · '+fmt(Math.ceil((100-i.hp)*.25)),'repair('+i.id+')',managementBlocked||i.hp===100):'')+'<div class="row">'+btn('旋转','rotateItem()',managementFrozen)+btn('移动','moveItem()',managementFrozen)+btn('出售 '+fmt(furniture[i.t][1]*discount()*.5),'sellItem()',managementFrozen,'warn')+'</div></div>':'')+'<div class="card"><b>经营容量</b><small>桌子 '+tables().length+' · 炉灶 '+usable(2).length+' · 收银台 '+usable(6).length+'</small><small>舒适度加成 '+comfort()+' · 土地 '+s.land.length+' 格</small></div>'+decorPanel(managementBlocked)}
+if(tab==='build'){let i=getItem(selection),price=landPrice();h='<h2>建造与扩建</h2><div class="tip">家具可在茶室地块自由摆放。猫咪商业街可以选择空地建店，经营进度会逐步解锁新店。</div>'+marketPanel(managementBlocked)+previewPanel(managementBlocked)+'<div class="grid build-grid">'+furniture.map((f,i)=>btn(thumb('furniture',i)+'<span>'+f[0]+' · '+fmt(f[1]*discount())+'</span>','chooseFurniture('+i+')',managementBlocked,placing===i?'active':'')).join('')+'</div>'+(placing==='move'?'<div class="card"><b>点击空地移动家具</b>'+btn('取消移动','cancelBuildPreview()',false)+'</div>':'')+(i?'<div class="card"><b>'+furniture[i.t][0]+'</b><small>'+furniture[i.t][2]+'</small>'+(real()&&[2,6].includes(i.t)?'<small>设备状态 '+i.hp+'%</small>'+bar(i.hp)+btn('维修 · '+fmt(Math.ceil((100-i.hp)*.25)),'repair('+i.id+')',managementBlocked||i.hp===100):'')+'<div class="row">'+btn('旋转','rotateItem()',managementFrozen)+btn('移动','moveItem()',managementFrozen)+btn('出售 '+fmt(furniture[i.t][1]*discount()*.5),'sellItem()',managementFrozen,'warn')+'</div></div>':'')+'<div class="card"><b>经营容量</b><small>桌子 '+tables().length+' · 炉灶 '+usable(2).length+' · 收银台 '+usable(6).length+'</small><small>舒适度加成 '+comfort()+' · 土地 '+s.land.length+' 格</small></div>'+decorPanel(managementBlocked)}
 if(tab==='recipes')h=recipePanel(managementBlocked);if(tab==='guests')h=guestPanel();
 if(tab==='book'){h='<div class="line"><h2>隐藏图鉴</h2><span>'+s.book.length+'/'+events.length+'</span></div>'+events.map((e,i)=>'<div class="card">'+(s.book.includes(i)?'✦ '+e:'？？？')+'</div>').join('')}
 if(tab==='finance'){let f=dailyFees(),profit=s.revenue-s.stats.cogs-s.stats.expense-s.stats.spoil;h='<h2>今日财务</h2><div class="card"><div class="line"><span>营业额</span><b>'+fmt(s.revenue)+'</b></div><div class="line"><span>食材消耗成本</span><span>'+fmt(s.stats.cogs)+'</span></div><div class="line"><span>过期损耗</span><span>'+fmt(s.stats.spoil)+'</span></div><div class="line"><span>其他支出</span><span>'+fmt(s.stats.expense)+'</span></div><div class="line"><span>预计日净收益</span><b class="'+(profit-f.total<0?'danger':'')+'">'+fmt(profit-f.total)+'</b></div><div class="line"><small>今日现金流（含采购与建设）</small><b>'+fmt(s.revenue-s.cost)+'</b></div></div><div class="card"><b>预计日结费用 '+fmt(f.total)+'</b><small>租金 '+fmt(f.rent)+' · 水电 '+fmt(f.util)+'</small><small>员工 '+fmt(f.wages)+' · 利息 '+fmt(f.interest)+'</small><small>流失顾客 '+s.stats.lost+'</small></div>'+(real()?'<div class="card"><b>贷款余额 '+fmt(s.loan)+' / RM500</b><small>借款不计营业额，按游戏日收取 2.5% 利息。现金为负时停止接客，可贷款或出售家具恢复现金流。</small>'+btn('借款 RM'+Math.min(200,500-s.loan),'loan()',managementFrozen||s.loan>=500)+btn('偿还贷款','repay()',managementFrozen||!s.loan||s.money<=0)+'</div>':'')+'<h3>近期结算</h3>'+s.history.slice(0,8).map(d=>'<div class="card"><div class="line"><b>DAY '+d.day+'</b><b>'+fmt(d.profit??d.rev-d.cost)+'</b></div><small>收入 '+fmt(d.rev)+' · 现金支出 '+fmt(d.cost)+'</small></div>').join('')+btn('返回主菜单','returnMenu()')+btn('清除存档并重新开始','resetSave()',false,'warn')}
 const signature=h.replace(/style="width:[^"]*"/g,'style="width:*"');if(signature!==lastPanelSignature){p.innerHTML=h;lastPanelSignature=signature}else{let widths=[...h.matchAll(/style="width:([^"]*)"/g)].map(m=>m[1]);p.querySelectorAll('.progress i').forEach((el,i)=>{if(widths[i]!=null)el.style.width=widths[i]})}
+}
+const marketCatalog=[
+ {id:'flower',name:'猫咪花店',icon:'🌷',cost:180,unlock:5,rep:65,base:22,desc:'鲜花、花束和小盆栽。提升小镇环境声望。'},
+ {id:'bakery',name:'猫咪点心铺',icon:'🥐',cost:260,unlock:12,rep:70,base:34,desc:'面包、蛋糕和甜点。吸引更多游客。'},
+ {id:'plant',name:'猫咪植物店',icon:'🪴',cost:220,unlock:20,rep:75,base:28,desc:'多肉、盆栽和园艺小物。带来稳定收入。'}
+];
+function marketLevel(){return Math.max(1,Math.floor(s.served/5)+1)}
+function marketUnlocked(shop){return s.served>=shop.unlock&&s.rep>=shop.rep}
+function marketPlotName(i){return ['河畔空地','中央小径','广场入口'][i]||('空地 '+(i+1))}
+function marketPanel(blocked){
+ let h='<div class="card"><div class="line"><b>🏘️ 猫咪商业街</b><span class="badge">小镇等级 '+marketLevel()+'</span></div><small>完成订单提升小镇等级，积累口碑解锁新店。选择任意空地，再决定要建哪一种店铺。</small><div class="line"><span>累计结账</span><b>'+s.served+' 份</b></div><div class="line"><span>小镇声望</span><b>'+Math.round(s.rep)+'/100</b></div></div>';
+ for(let i=0;i<3;i++){
+  let built=s.marketShops.find(v=>v.plot===i),shop=built&&marketCatalog.find(v=>v.id===built.type);
+  h+='<div class="card '+(built?'selected':'')+'"><div class="line"><b>'+marketPlotName(i)+'</b><span class="badge">'+(built?'已建成':'空地')+'</span></div>';
+  if(built){h+='<div class="line"><b>'+shop.icon+' '+shop.name+'</b><b>Lv.'+built.level+'</b></div><small>'+shop.desc+'</small><div class="line"><span>今日收入</span><b>'+fmt(built.lastIncome||0)+'</b></div><div class="line"><span>库存</span><b>'+built.stock+'</b></div>'+btn('补货 10 件 · '+fmt(shop.cost),'restockMarket('+i+')',managementBlocked||s.money<shop.cost)+btn('升级店铺 · '+fmt(Math.round(shop.cost*.65*built.level)),'upgradeMarket('+i+')',managementBlocked||s.money<Math.round(shop.cost*.65*built.level))+'</div>';continue}
+  h+='<small>选择要在这里开设的店铺：</small><div class="grid">';
+  for(const shopType of marketCatalog){let unlocked=marketUnlocked(shopType),already=s.marketShops.some(v=>v.type===shopType.id);h+=btn(shopType.icon+' '+shopType.name+'<br><small>'+(already?'已开设':unlocked?'建造 '+fmt(shopType.cost):'🔒 '+shopType.unlock+' 份订单 · 声望 '+shopType.rep)+'</small>','buildMarket('+i+',\''+shopType.id+'\')',blocked||!unlocked||already||s.money<shopType.cost)}
+  h+='</div></div>';
+ }
+ return h;
+}
+function buildMarket(plot,type){
+ if(!manageGate()||!Number.isInteger(plot)||plot<0||plot>2)return;
+ let shop=marketCatalog.find(v=>v.id===type);
+ if(!shop||!marketUnlocked(shop)||s.marketShops.some(v=>v.plot===plot||v.type===type))return notice('这个店铺暂时无法建造。');
+ if(!spend(shop.cost))return;
+ s.marketShops.push({plot,type,level:1,stock:20,lastIncome:0});
+ changed();notice('🎉 '+shop.name+' 开张了！');
+}
+function restockMarket(plot){
+ let built=s.marketShops.find(v=>v.plot===plot);if(!built)return;let shop=marketCatalog.find(v=>v.id===built.type),cost=shop.cost;
+ if(!manageGate()||!spend(cost))return;built.stock+=10;changed();notice(shop.name+' 已补货 10 件。');
+}
+function upgradeMarket(plot){
+ let built=s.marketShops.find(v=>v.plot===plot);if(!built||!manageGate())return;let shop=marketCatalog.find(v=>v.id===built.type),cost=Math.round(shop.cost*.65*built.level);
+ if(!spend(cost))return;built.level++;built.stock+=10;changed();notice(shop.name+' 升级至 Lv.'+built.level+'！');
 }
 function returnMenu(){save();$('dayModal').classList.add('hidden');$('recipeModal').classList.add('hidden');s=null;speed=0;$('resumeBtn').disabled=!localStorage.getItem(key);$('start').classList.remove('hidden')}
 function resetSave(){if(confirm('确定删除存档吗？此操作无法撤销。')){localStorage.removeItem(key);s=null;location.reload()}}
@@ -369,7 +405,7 @@ const customers=[
 ];
 const floors=[['经典米色','#f5ead3','#e9dac0',0],['南洋绿砖','#d6e1b3','#a3bd95',45],['黑白花砖','#f0ecdf','#a4a9a1',65],['蜜桃复古','#f5d4b8','#dba98e',85]];
 const walls=[['奶油墙','#f5e3c1',0],['薄荷绿','#bfdbc4',35],['砖红色','#d9a198',55],['深木色','#9f8268',70]];
-function initV3(x,legacy=false){x.version=3;x.dayPhase=['open','closed','opening'].includes(x.dayPhase)?x.dayPhase:'open';x.paused=x.dayPhase!=='open'||!!x.paused;x.unlocked=x.unlocked||Array.from({length:legacy?6:3},(_,i)=>i);x.mastery=x.mastery||foods.map(()=>({made:0,best:0}));x.collection=x.collection||{};x.floor=x.floor??0;x.wall=x.wall??0;x.ownedFloors=x.ownedFloors||[0];x.ownedWalls=x.ownedWalls||[0];x.recipe=x.recipe||null;x.manualPriority=x.manualPriority??false;x.catClicks=x.catClicks||{};x.rewarded=x.rewarded||[];x.stats.tips=x.stats.tips||0;for(let i=0;i<foods.length;i++){x.stock[i]=x.stock[i]||[];x.prices[i]=x.prices[i]??foods[i][2];x.market[i]=x.market[i]??1};x.orders.forEach(o=>{o.customer=o.customer??0;o.quality=o.quality??75});return x}
+function initV3(x,legacy=false){x.version=4;x.marketShops=x.marketShops||[];x.dayPhase=['open','closed','opening'].includes(x.dayPhase)?x.dayPhase:'open';x.paused=x.dayPhase!=='open'||!!x.paused;x.unlocked=x.unlocked||Array.from({length:legacy?6:3},(_,i)=>i);x.mastery=x.mastery||foods.map(()=>({made:0,best:0}));x.collection=x.collection||{};x.floor=x.floor??0;x.wall=x.wall??0;x.ownedFloors=x.ownedFloors||[0];x.ownedWalls=x.ownedWalls||[0];x.recipe=x.recipe||null;x.manualPriority=x.manualPriority??false;x.catClicks=x.catClicks||{};x.rewarded=x.rewarded||[];x.stats.tips=x.stats.tips||0;for(let i=0;i<foods.length;i++){x.stock[i]=x.stock[i]||[];x.prices[i]=x.prices[i]??foods[i][2];x.market[i]=x.market[i]??1};x.orders.forEach(o=>{o.customer=o.customer??0;o.quality=o.quality??75});return x}
 function decorScore(){return count(1)+count(4)*2+count(5)*2+count(8)*2+count(9)*3+count(10)*3+count(11)*4+(s.floor?3:0)+(s.wall?2:0)}
 function canUnlock(i){let u=unlocks[i];if(!u||s.served<u.served)return false;return !s.unlocked.includes(i)}
 function unlockRecipe(i){if(!manageGate()||!canUnlock(i))return;let u=unlocks[i];if(spend(u.cost*discount())){s.unlocked.push(i);s.stock[i].push({q:5,day:s.day,unit:foods[i][1]});notice('解锁 '+foods[i][0]+'，赠送 5 份试做食材！');changed()}}
@@ -828,14 +864,16 @@ const villagePond=groupNew(()=>{
 });
 
  // A tiny cat market street with a flower shop, snack kiosk and warm evening lights.
- const catMarketStreet=groupNew(()=>{
+ const catMarketPlots=[];
+const catMarketStreet=groupNew(()=>{
   const stalls=[
    {x:-8,z:-55,wall:0xe8c9b8,roof:0xd98e83,kind:0},
    {x:0,z:-55,wall:0xd7e2c8,roof:0x789985,kind:1},
    {x:8,z:-55,wall:0xc9dce0,roof:0x7396a2,kind:2}
   ];
   for(let stallIndex=0;stallIndex<stalls.length;stallIndex++){
-   let stall=stalls[stallIndex],x=stall.x,z=stall.z;
+   const beforeStall=new Set(scene.children);
+  let stall=stalls[stallIndex],x=stall.x,z=stall.z;
    // Compact pastel shop with a deep striped awning.
    box(x,1.55,z,5.8,3.0,3.8,stall.wall,scene);
    box(x,3.12,z,6.2,.28,4.2,stall.roof,scene);
@@ -879,6 +917,9 @@ const villagePond=groupNew(()=>{
     cyl(x+side*2.15,.42,z+2.75,.42,.46,.24,0x789985,scene,18);
    }
   }
+  const stallRoot=new T.Group();scene.add(stallRoot);
+  for(const object of [...scene.children])if(object!==stallRoot&&!beforeStall.has(object))stallRoot.add(object);
+  stallRoot.visible=false;catMarketPlots.push(stallRoot);
   // A little string of warm bulbs connects the three storefronts.
   for(let bulb=0;bulb<13;bulb++){
    let x=-10+bulb*1.65,y=5.05-Math.sin(bulb/12*Math.PI)*.72,z=-52.6;
@@ -1247,7 +1288,7 @@ r.domElement.addEventListener('pointerup',e=>{held.delete(e.pointerId);if(!tap||
 let time=0,last=performance.now(),lastSize=[0,0];
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(w&&h&&(w!==lastSize[0]||h!==lastSize[1])){lastSize=[w,h];camera.aspect=w/h;camera.updateProjectionMatrix();r.setSize(w,h,false)}}
 let cameraButtons=document.querySelectorAll('.camera button');cameraButtons[0].onclick=()=>camera.position.lerp(controls.target,.16);cameraButtons[1].onclick=()=>camera.position.lerp(controls.target,-.16);cameraButtons[2].onclick=()=>fit(true);
-api.setActive();r.setAnimationLoop(now=>{try{resize();let st=api.getState(),dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(st.s){rebuild(st);syncActors(st,st.speed?dt:0,now);syncFixtures(st);if(st.speed)time+=dt;let night=st.s.dayPhase==='closed'||st.s.min>1140;sun.intensity=night?1.55:3;van.position.set(((time*1.8+15)%36)-18,.1,11.4+roadGroup.position.z);clouds.forEach(o=>o.g.position.x=o.x+Math.sin(time*.018)*5)}else{syncActors(st,0,now);syncFixtures(st);if(shopGroup.children.length){clearGroup(shopGroup);shopKey='';picks=[]}}controls.update();r.render(scene,camera)}catch(e){console.error('3D render fallback',e);r.setAnimationLoop(null);r.domElement.remove();window.world3DActive=false;document.getElementById('map').style.display='';document.getElementById('worldFallback').classList.remove('hidden');api.setFallback('3D 渲染错误：'+(e?.message||String(e))+'。请截图反馈。')}});
+api.setActive();r.setAnimationLoop(now=>{try{resize();let st=api.getState(),dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(st.s){rebuild(st);syncActors(st,st.speed?dt:0,now);syncFixtures(st);for(let plot=0;plot<catMarketPlots.length;plot++)catMarketPlots[plot].visible=!!st.s.marketShops?.some(shop=>shop.plot===plot);if(st.speed)time+=dt;let night=st.s.dayPhase==='closed'||st.s.min>1140;sun.intensity=night?1.55:3;van.position.set(((time*1.8+15)%36)-18,.1,11.4+roadGroup.position.z);clouds.forEach(o=>o.g.position.x=o.x+Math.sin(time*.018)*5)}else{syncActors(st,0,now);syncFixtures(st);if(shopGroup.children.length){clearGroup(shopGroup);shopKey='';picks=[]}}controls.update();r.render(scene,camera)}catch(e){console.error('3D render fallback',e);r.setAnimationLoop(null);r.domElement.remove();window.world3DActive=false;document.getElementById('map').style.display='';document.getElementById('worldFallback').classList.remove('hidden');api.setFallback('3D 渲染错误：'+(e?.message||String(e))+'。请截图反馈。')}});
 
 } catch (e) {
  console.error('3D world initialization failed:', e);
