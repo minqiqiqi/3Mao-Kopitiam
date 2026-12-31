@@ -865,15 +865,13 @@ const villagePond=groupNew(()=>{
 });
 
  // A tiny cat market street with a flower shop, snack kiosk and warm evening lights.
- const catMarketPlots=[];
-const catMarketStreet=groupNew(()=>{
+ const catMarketStreet=groupNew(()=>{
   const stalls=[
    {x:-8,z:-55,wall:0xe8c9b8,roof:0xd98e83,kind:0},
    {x:0,z:-55,wall:0xd7e2c8,roof:0x789985,kind:1},
    {x:8,z:-55,wall:0xc9dce0,roof:0x7396a2,kind:2}
   ];
   for(let stallIndex=0;stallIndex<stalls.length;stallIndex++){
-   const beforeStall=new Set(scene.children);
   let stall=stalls[stallIndex],x=stall.x,z=stall.z;
    // Compact pastel shop with a deep striped awning.
    box(x,1.55,z,5.8,3.0,3.8,stall.wall,scene);
@@ -918,9 +916,6 @@ const catMarketStreet=groupNew(()=>{
     cyl(x+side*2.15,.42,z+2.75,.42,.46,.24,0x789985,scene,18);
    }
   }
-  const stallRoot=new T.Group();scene.add(stallRoot);
-  for(const object of [...scene.children])if(object!==stallRoot&&!beforeStall.has(object))stallRoot.add(object);
-  stallRoot.visible=false;catMarketPlots.push(stallRoot);
   // A little string of warm bulbs connects the three storefronts.
   for(let bulb=0;bulb<13;bulb++){
    let x=-10+bulb*1.65,y=5.05-Math.sin(bulb/12*Math.PI)*.72,z=-52.6;
@@ -1289,7 +1284,7 @@ r.domElement.addEventListener('pointerup',e=>{held.delete(e.pointerId);if(!tap||
 let time=0,last=performance.now(),lastSize=[0,0];
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(w&&h&&(w!==lastSize[0]||h!==lastSize[1])){lastSize=[w,h];camera.aspect=w/h;camera.updateProjectionMatrix();r.setSize(w,h,false)}}
 let cameraButtons=document.querySelectorAll('.camera button');cameraButtons[0].onclick=()=>camera.position.lerp(controls.target,.16);cameraButtons[1].onclick=()=>camera.position.lerp(controls.target,-.16);cameraButtons[2].onclick=()=>fit(true);
-api.setActive();r.setAnimationLoop(now=>{try{resize();let st=api.getState(),dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(st.s){rebuild(st);syncActors(st,st.speed?dt:0,now);syncFixtures(st);for(let plot=0;plot<catMarketPlots.length;plot++)catMarketPlots[plot].visible=!!st.s.marketShops?.some(shop=>shop.plot===plot);if(st.speed)time+=dt;let night=st.s.dayPhase==='closed'||st.s.min>1140;sun.intensity=night?1.55:3;van.position.set(((time*1.8+15)%36)-18,.1,11.4+roadGroup.position.z);clouds.forEach(o=>o.g.position.x=o.x+Math.sin(time*.018)*5)}else{syncActors(st,0,now);syncFixtures(st);if(shopGroup.children.length){clearGroup(shopGroup);shopKey='';picks=[]}}controls.update();r.render(scene,camera)}catch(e){console.error('3D render fallback',e);r.setAnimationLoop(null);r.domElement.remove();window.world3DActive=false;document.getElementById('map').style.display='';document.getElementById('worldFallback').classList.remove('hidden');api.setFallback('3D 渲染错误：'+(e?.message||String(e))+'。请截图反馈。')}});
+api.setActive();r.setAnimationLoop(now=>{try{resize();let st=api.getState(),dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(st.s){rebuild(st);syncActors(st,st.speed?dt:0,now);syncFixtures(st);catMarketStreet.visible=!!st.s.marketShops?.length;if(st.speed)time+=dt;let night=st.s.dayPhase==='closed'||st.s.min>1140;sun.intensity=night?1.55:3;van.position.set(((time*1.8+15)%36)-18,.1,11.4+roadGroup.position.z);clouds.forEach(o=>o.g.position.x=o.x+Math.sin(time*.018)*5)}else{syncActors(st,0,now);syncFixtures(st);if(shopGroup.children.length){clearGroup(shopGroup);shopKey='';picks=[]}}controls.update();r.render(scene,camera)}catch(e){console.error('3D render fallback',e);r.setAnimationLoop(null);r.domElement.remove();window.world3DActive=false;document.getElementById('map').style.display='';document.getElementById('worldFallback').classList.remove('hidden');api.setFallback('3D 渲染错误：'+(e?.message||String(e))+'。请截图反馈。')}});
 
 } catch (e) {
  console.error('3D world initialization failed:', e);
