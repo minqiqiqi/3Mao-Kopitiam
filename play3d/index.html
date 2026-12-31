@@ -1041,7 +1041,7 @@ function leaveInterior(){
 }
 sceneBack.addEventListener('click',leaveInterior);
 leftShop.userData.sceneTarget='cafe';rightShop.userData.sceneTarget='cafe';
-shopGroup.userData.sceneTarget='cafe';
+
  
 const clouds=[];
 for(let i=0;i<14;i++){
@@ -1190,6 +1190,7 @@ function cat(x,z,c,stripe,s,tail){let g=new T.Group();scene.add(g);g.position.se
 // Actual game world: every owned tile, fixture, and guest corresponds to the saved simulation.
 const CELL=3.5, X=x=>(x-2)*CELL, Z=y=>(y-1.5)*CELL, cellX=x=>Math.floor(x/CELL+2),cellY=z=>Math.floor(z/CELL+1.5);
 const shopGroup=new T.Group(), actorGroup=new T.Group();scene.add(shopGroup,actorGroup);
+shopGroup.userData.sceneTarget='cafe';
 let bounds={minX:0,maxX:3,minY:0,maxY:2},realLand=new Set(),obstacles=[],picks=[],shopKey='',layoutRevision=0;
 const pick=(o,x,y,h)=>{o.userData.pick={x,y,h};picks.push(o);return o};
 function clearGroup(g){while(g.children.length){const o=g.children[0];o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material?.userData?.disposable)n.material.dispose()});g.remove(o)}}
