@@ -456,14 +456,18 @@ function bike(x,z){let g=new T.Group();scene.add(g);g.position.set(x,.12,z);for(
 const van=new T.Group();scene.add(van);box(0,.65,0,2.1,.8,.95,0x83a99e,van);box(-.3,1.2,0,1.15,.55,.88,0x83a99e,van);box(-.3,1.23,.45,.86,.32,.04,0xb8d4d4,van);for(let x of [-.65,.65])for(let z of [-.48,.48]){let w=cyl(x,.35,z,.28,.28,.14,0x343a37,van);w.rotation.x=Math.PI/2}van.position.set(-15,.1,11.4);
 scene.background=new T.Color(0xb7dcef);scene.fog=new T.FogExp2(0xb7dcef,.013);
 camera.far=450;camera.updateProjectionMatrix();
-const worldGround=mesh(new T.PlaneGeometry(800,800),0x91ae72,0,-.20,0);worldGround.rotation.x=-Math.PI/2;worldGround.castShadow=false;
+const worldGround=mesh(new T.PlaneGeometry(800,800),0x9caf7b,0,-.20,0);worldGround.rotation.x=-Math.PI/2;worldGround.castShadow=false;
 const sky=new T.Mesh(new T.SphereGeometry(380,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x78b7e5)},bottom:{value:new T.Color(0xe1e8d4)}},vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 vP;uniform vec3 top;uniform vec3 bottom;void main(){float h=clamp(normalize(vP).y*1.7,0.,1.);gl_FragColor=vec4(mix(bottom,top,pow(h,.65)),1.);}'}));scene.add(sky);
 for(let i=0;i<32;i++){let a=i*Math.PI*2/32,rad=85+rand()*35;let h=8+rand()*15;let m=ball(Math.cos(a)*rad,-2,Math.sin(a)*rad,15+rand()*14,h,15+rand()*12,[0x8aa899,0x9ab5a5,0x789b91][i%3]);m.castShadow=false;}
 for(let i=0;i<45;i++){let a=rand()*6.283,rad=29+rand()*42;let x=Math.cos(a)*rad,z=Math.sin(a)*rad;let h=2.5+rand()*3;let trunk=cyl(x,h*.5-1.2,z,.13,.24,h,0x8b765a);trunk.castShadow=false;let crown=ball(x,h-1,z,1.8+rand(),2+rand()*1.4,1.8+rand(),[0x86a96b,0x789d65,0xa0b985][i%3]);crown.castShadow=false;}
 for(let i=0;i<18;i++){let x=(i%9-4)*8,z=i<9?-17:24;let h=3+rand()*2;box(x,h/2-.2,z,5.8,h,5.5,[0xd6bd91,0xd5c7aa,0xb9c6a2][i%3]);box(x,h-.05,z,6.2,.35,5.9,[0xa86e51,0x698679,0x927e68][i%3]);for(let j of [-1,1])box(x+j*1.4,h*.65,z+2.78,.9,1,.08,0x8ca59e);}const clouds=[];for(let i=0;i<12;i++){let a=i*6.283/12,rad=55+rand()*75;let g=new T.Group();g.position.set(Math.cos(a)*rad,23+rand()*15,Math.sin(a)*rad);scene.add(g);for(let j=0;j<5;j++){let m=new T.Mesh(new T.SphereGeometry(1,12,8),new T.MeshBasicMaterial({color:0xf8faf5}));m.position.set((j-2)*3.2,rand()*1.4,rand()*2);m.scale.set(4+rand()*2,1.6+rand()*1.1,2.7+rand()*2);g.add(m)}clouds.push({g,x:g.position.x});}
 const roadFar=groupNew(()=>{
-box(0,.025,10.1,180,.14,5.8,0x777a77);
-for(let i=-87;i<88;i+=4){if(Math.abs(i)<18)continue;box(i,.01,10.1,1.6,.012,.09,0xe6d8a5)}
+ // Soft asphalt with raised pale curb stones and rounded painted lane dashes.
+ box(0,.025,10.1,180,.16,5.8,0x777b76);
+ for(let z of [7.18,13.02])box(0,.105,z,180,.18,.34,0xd7c8ad);
+ for(let i=-87;i<88;i+=4){if(Math.abs(i)<18)continue;box(i,.115,10.1,1.72,.035,.12,0xe9dfc5)}
+ // Small planted verge islands add a cozy village-street edge.
+ for(let x of [-22,-18,18,22]){box(x,.18,7.65,2.8,.22,.9,0x9baf78);for(let j=-1;j<=1;j++)ball(x+j*.62,.48,7.65,.38,.42,.38,[0x8eaa70,0xa5b980,0x78965f][j+1])}
 });
 function tree(x,z){
  let g=new T.Group();scene.add(g);g.position.set(x,0,z);
@@ -483,7 +487,21 @@ const shopGroup=new T.Group(), actorGroup=new T.Group();scene.add(shopGroup,acto
 let bounds={minX:0,maxX:3,minY:0,maxY:2},realLand=new Set(),obstacles=[],picks=[],shopKey='',layoutRevision=0;
 const pick=(o,x,y,h)=>{o.userData.pick={x,y,h};picks.push(o);return o};
 function clearGroup(g){while(g.children.length){const o=g.children[0];o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material?.userData?.disposable)n.material.dispose()});g.remove(o)}}
-function tile(x,y,color,owned,preview=false){let cx=X(x+.5),cz=Z(y+.5);let base=box(cx,owned?.12:.03,cz,CELL-.025,owned?.34:.08,CELL-.025,color,shopGroup);pick(base,x,y,null);if(owned){for(let a=0;a<3;a++)for(let b=0;b<3;b++){let c=box(X(x+(a+.5)/3),.315,Z(y+(b+.5)/3),CELL/3-.025,.07,CELL/3-.025,color,shopGroup);pick(c,x,y,null);}}if(preview){let m=new T.MeshBasicMaterial({color:0xffd76b,transparent:true,opacity:.45,depthWrite:false});m.userData.disposable=true;let a=new T.Mesh(new T.BoxGeometry(CELL-.08,.035,CELL-.08),m);a.position.set(cx,.38,cz);shopGroup.add(a);pick(a,x,y,null)}}
+function tile(x,y,color,owned,preview=false){
+ let cx=X(x+.5),cz=Z(y+.5);
+ // A warm grout bed peeks through the seams between softly rounded floor slabs.
+ box(cx,owned?.10:.025,cz,CELL-.015,owned?.34:.075,CELL-.015,0xb6a58a,shopGroup);
+ let base=box(cx,owned?.16:.065,cz,CELL-.12,owned?.27:.065,CELL-.12,color,shopGroup);pick(base,x,y,null);
+ if(owned){
+  for(let a=0;a<3;a++)for(let b=0;b<3;b++){
+   let px=X(x+(a+.5)/3),pz=Z(y+(b+.5)/3);
+   let c=box(px,.325,pz,CELL/3-.075,.055,CELL/3-.075,color,shopGroup);pick(c,x,y,null);
+  }
+  // Tiny inset corner studs give the floor a handcrafted ceramic finish.
+  for(let a of [-1,1])for(let b of [-1,1])ball(cx+a*1.48,.34,cz+b*1.48,.035,.025,.035,0xe8d8ba,shopGroup);
+ }
+ if(preview){let m=new T.MeshBasicMaterial({color:0xffd76b,transparent:true,opacity:.45,depthWrite:false});m.userData.disposable=true;let a=new T.Mesh(new T.BoxGeometry(CELL-.12,.035,CELL-.12),m);a.position.set(cx,.38,cz);shopGroup.add(a);pick(a,x,y,null)}
+}
 function wall(x,y,side,col){
  const cx=X(x+.5),cz=Z(y+.5),horizontal=side==='back',g=new T.Group();shopGroup.add(g);
  g.position.set(horizontal?cx:X(x),0,horizontal?Z(y):cz);if(!horizontal)g.rotation.y=Math.PI/2;
