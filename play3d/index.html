@@ -51,7 +51,7 @@ body.world3d{overflow:hidden}
 @media(max-width:760px){.world3d header{gap:6px;top:5px;left:5px;right:5px;padding:6px}.world3d header h1{display:none}.world3d .stats{width:auto;order:0;gap:8px}.world3d .stats #cash{font-size:16px}.world3d .topright{margin-left:auto}.world3d aside{top:66px;bottom:70px;right:5px;width:305px}.world3d aside nav{grid-template-columns:repeat(3,39px)}.world3d aside nav button{width:39px;height:39px}.world3d .bottom{padding:8px}.world3d .camera{bottom:74px}}
 </style></head>
 <body class="world3d">
-<header><h1>☕ 3Mao Kopitiam <small>α 1.1.0</small></h1><div class="stats"><div><small>现金</small><span id="cash">RM 0.00</span></div><div><small id="mode">模式</small><b id="clock">DAY 1</b></div><div><small>店铺口碑</small><b id="rep">★ 3.5</b></div><div><small>今日结账</small><b id="sales">0 份</b></div></div><div class="topright"><span id="pauseBadge" class="badge hidden paused">已暂停</span><button id="recoverBtn" class="hidden warn" onclick="recoverGame()">恢复游戏</button><button id="pauseBtn" onclick="setSpeed(speed?0:1)">暂停</button><button id="fast2" onclick="setSpeed(2)">2×</button><button id="fast4" onclick="setSpeed(4)">4×</button><button aria-label="存档" title="存档" onclick="save();notice('已保存游戏。')">💾</button></div></header>
+<header><h1>☕ 3Mao Kopitiam <small>α 1.2.0</small></h1><div class="stats"><div><small>现金</small><span id="cash">RM 0.00</span></div><div><small id="mode">模式</small><b id="clock">DAY 1</b></div><div><small>店铺口碑</small><b id="rep">★ 3.5</b></div><div><small>今日结账</small><b id="sales">0 份</b></div></div><div class="topright"><span id="pauseBadge" class="badge hidden paused">已暂停</span><button id="recoverBtn" class="hidden warn" onclick="recoverGame()">恢复游戏</button><button id="pauseBtn" onclick="setSpeed(speed?0:1)">暂停</button><button id="fast2" onclick="setSpeed(2)">2×</button><button id="fast4" onclick="setSpeed(4)">4×</button><button aria-label="存档" title="存档" onclick="save();notice('已保存游戏。')">💾</button></div></header>
 <main class="shell"><section class="scene"><canvas id="map" aria-label="茶室经营地图"></canvas><small id="worldFallback">3D 加载中 · 当前可使用经营地图</small><div class="overlay"><b id="sceneTitle">营业中</b><small id="sceneHint">点击顾客、炉灶和收银台开始经营。</small></div><div class="camera"><button onclick="zoomAt(1.2)">＋</button><button onclick="zoomAt(1/1.2)">−</button><button onclick="resetCamera()" title="回到全景">⌂</button></div><div class="bottom"><div class="log"><small>茶室动态</small><span id="log">先让第一位顾客坐下吧！</span></div><button id="trayBtn" onclick="selectReady()">托盘 0/2</button></div></section><aside><nav id="tabs"></nav><div id="panel"></div></aside></main>
 <div id="start" class="modal"><div><h1>三毛茶室</h1><div class="start-cats"><span class="art art-cat" style="background-position:33.333% 0%"></span><span class="art art-cat" style="background-position:0% 0%"></span><span class="art art-cat" style="background-position:66.667% 0%"></span></div><p class="muted">从两张桌子开始，把小茶室慢慢变成美食中心。</p><button class="primary" id="resumeBtn" onclick="resume()">继续存档</button><button onclick="start('休闲')"><b>休闲模式</b><br><small>RM1,000 起步 · 食材不过期 · 低成本、无破产</small></button><button onclick="start('真实')"><b>真实经营</b><br><small>RM500 起步 · 口碑、成本、保质期、员工工资及设备磨损</small></button></div></div>
 <div id="dayModal" class="modal day-dialog hidden" role="dialog" aria-modal="true" aria-label="营业日"><div id="dayContent"></div></div><div id="recipeModal" class="modal recipe-dialog hidden" role="dialog" aria-modal="true" aria-label="手动烹饪"><div id="recipeContent"></div></div><script>
@@ -556,7 +556,62 @@ for(let i=0;i<18;i++){
   box(fenceX,.76,z+2.88,.12,.12,3.35,0xd1a078);
   ball(x+fenceSide*3.0,.72,z+3.65,.68,.72,.65,[0x8eaa70,0x9fba7c][(i+fenceSide+1)%2]);
  }
-}const clouds=[];
+}
+// A quiet village pond with a little timber footbridge, stepping stones and water plants.
+const villagePond=groupNew(()=>{
+ ball(0,-.08,37.5,10.8,.22,6.2,0x8d9d72,scene);
+ ball(0,.035,37.5,9.9,.10,5.35,0x83b9b0,scene);
+ // Soft concentric water glints.
+ for(let ripple=0;ripple<5;ripple++){
+  let rx=-5.8+ripple*2.8,rz=36.2+(ripple%2)*2.25;
+  let glint=ball(rx,.145,rz,1.05,.018,.12,ripple%2?0xd8e8d6:0xf0e4c5,scene);
+  glint.rotation.y=-.16;
+ }
+ // Rounded shoreline stones.
+ for(let stoneIndex=0;stoneIndex<24;stoneIndex++){
+  let angle=stoneIndex*Math.PI*2/24,px=Math.cos(angle)*9.75,pz=37.5+Math.sin(angle)*5.15;
+  let pebble=ball(px,.12,pz,.42+(stoneIndex%3)*.10,.18,.34,[0xd8cbb0,0xc8bea6,0xe5d9c1][stoneIndex%3],scene);
+  pebble.rotation.y=angle;
+ }
+ // Footbridge across the narrow middle of the pond.
+ for(let plank=0;plank<9;plank++){
+  let pz=34.0+plank*.88;
+  box(0,.55,pz,3.15,.20,.78,plank%2?0xb87955:0xc58c63,scene);
+  for(let railSide of [-1,1]){
+   cyl(railSide*1.52,.96,pz,.065,.08,.88,0x98704f,scene,12);
+  }
+ }
+ for(let railSide of [-1,1]){
+  box(railSide*1.52,1.02,37.5,.12,.13,7.65,0xb87955,scene);
+  for(let railPost=0;railPost<5;railPost++){
+   let pz=34.5+railPost*1.5;
+   cyl(railSide*1.52,1.25,pz,.075,.09,.52,0x98704f,scene,12);
+   ball(railSide*1.52,1.54,pz,.12,.12,.12,0xd2a477,scene);
+  }
+ }
+ // Reeds and broad lily pads soften the pond edge.
+ for(let reed=0;reed<14;reed++){
+  let angle=reed*2.399,px=Math.cos(angle)*8.45,pz=37.5+Math.sin(angle)*4.15;
+  cyl(px,.52,pz,.045,.055,.92,0x66844d,scene,10);
+  ball(px,.96,pz,.10,.34,.10,0x8eaa70,scene);
+  ball(px+.22,.16,pz+.16,.48,.045,.34,0x789b60,scene);
+ }
+ for(let pad=0;pad<7;pad++){
+  let px=-6+pad*1.85,pz=37.5+(pad%2?1.25:-1.25);
+  let leaf=ball(px,.17,pz,.62,.055,.48,0x789b60,scene);
+  leaf.rotation.y=pad*.55;
+  ball(px+.12,.23,pz,.12,.055,.12,0xe8c477,scene);
+ }
+ // Two tiny ducks give the pond a little life.
+ for(let duck=0;duck<2;duck++){
+  let dx=duck?3.3:-3.5,dz=37.5+(duck?1.25:-1.15);
+  ball(dx,.32,dz,.62,.34,.38,0xf0dfc1,scene);
+  ball(dx+.48,.58,dz,.25,.27,.25,0xe8c477,scene);
+  ball(dx+.68,.55,dz+.04,.20,.09,.10,0xd98d52,scene);
+  ball(dx+.54,.65,dz+.18,.045,.045,.045,0x40382f,scene);
+ }
+});
+const clouds=[];
 for(let i=0;i<14;i++){
  let a=i*6.283/14,rad=48+rand()*62,g=new T.Group();
  g.position.set(Math.cos(a)*rad,19+rand()*16,Math.sin(a)*rad);scene.add(g);
