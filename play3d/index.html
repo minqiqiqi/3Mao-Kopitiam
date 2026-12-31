@@ -1030,6 +1030,7 @@ function leaveInterior(){
 }
 sceneBack.addEventListener('click',leaveInterior);
 leftShop.userData.sceneTarget='cafe';rightShop.userData.sceneTarget='cafe';
+shopGroup.userData.sceneTarget='cafe';
  
 const clouds=[];
 for(let i=0;i<14;i++){
@@ -1371,7 +1372,7 @@ r.domElement.addEventListener('pointerdown',e=>{held.set(e.pointerId,[e.clientX,
 r.domElement.addEventListener('pointermove',e=>{if(tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>8)tap=null});
 r.domElement.addEventListener('pointercancel',()=>{held.clear();tap=null});
 r.domElement.addEventListener('pointerup',e=>{held.delete(e.pointerId);if(!tap||held.size){tap=null;return}tap=null;const st=api.getState();if(!st.s)return;const rect=r.domElement.getBoundingClientRect();mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);
- let objects=picks.slice();if(st.tab!=='build'){for(let a of actors.values())if(a.root.visible)objects.push(a.root);objects.push(...fixtureMarks.values(),leftShop,rightShop,catMarketStreet)}
+ let objects=picks.slice();if(st.tab!=='build'){for(let a of actors.values())if(a.root.visible)objects.push(a.root);objects.push(...fixtureMarks.values(),shopGroup,leftShop,rightShop,catMarketStreet)}
  let hit=ray.intersectObjects(objects,true)[0];if(!hit)return;
  let node=hit.object;while(node&&node!==scene){if(node.userData.sceneTarget){enterInterior(node.userData.sceneTarget);return}if(node.userData.pick){let p=node.userData.pick;api.click(p.x,p.y,p.h);return}let a=[...actors.values()].find(a=>a.root===node);if(a){api.click(...a.tile,a.hit);return}node=node.parent}
 });
