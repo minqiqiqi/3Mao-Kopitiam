@@ -586,6 +586,68 @@ const catVillage=groupNew(()=>{
   }
  }
 });
+
+ // A shared cat village square connects the homes with a playful little park.
+ const catVillageSquare=groupNew(()=>{
+  // Curving stepping-stone paths lead from the cottage row into the square.
+  for(let path=0;path<17;path++){
+   let z=-12+path*1.42,x=Math.sin(path*.22)*1.35;
+   ball(x,.08,z,1.02,.09,.72,path%3?0xd8cbb0:0xe8d9bd,scene);
+  }
+  for(let path=0;path<13;path++){
+   let z=25+path*1.02,x=Math.sin(path*.28)*1.10;
+   ball(x,.08,z,1.02,.09,.72,path%3?0xd8cbb0:0xe8d9bd,scene);
+  }
+  // A round paw-print plaza with a tiny fountain in the centre.
+  cyl(0,.16,2.2,5.2,5.2,.22,0xb7a58a,scene,48);
+  cyl(0,.29,2.2,4.85,4.85,.12,0xe8d9bd,scene,48);
+  ball(0,.48,2.2,1.02,.24,1.02,0x83b9b0,scene);
+  cyl(0,.78,2.2,.30,.38,.62,0xb87955,scene,24);
+  ball(0,1.18,2.2,.48,.22,.48,0x8ebbb0,scene);
+  for(let spray=0;spray<6;spray++){
+   let a=spray*Math.PI/3;
+   let drop=ball(Math.cos(a)*.55,1.05,2.2+Math.sin(a)*.55,.13,.20,.13,0xb8d8cf,scene);
+   drop.rotation.z=-a;
+  }
+  // Oversized soft cat sculpture beside the fountain.
+  ball(-2.65,.72,2.1,.72,.68,.58,0xe0b98f,scene);
+  ball(-2.65,1.48,2.15,.62,.58,.50,0xe0b98f,scene);
+  for(let side of [-1,1]){
+   let ear=mesh(new T.ConeGeometry(.25,.62,16),0xe0b98f,-2.65+side*.39,2.02,2.13);
+   ball(-2.65+side*.22,1.55,2.57,.075,.09,.045,0x4d493f,scene);
+   ball(-2.65+side*.22,1.58,2.61,.025,.03,.02,0xfff2d5,scene);
+   ball(-2.65+side*.36,.58,2.48,.22,.18,.20,0xe0b98f,scene);
+  }
+  ball(-2.65,1.32,2.60,.08,.06,.04,0xd88983,scene);
+  // Little cat-shaped lamp posts and warm wooden benches around the plaza.
+  for(let side of [-1,1]){
+   let x=side*5.25;
+   cyl(x,1.38,2.2,.075,.10,2.65,0x98704f,scene,16);
+   ball(x,2.82,2.2,.34,.30,.28,0xf0d7b7,scene);
+   for(let earSide of [-1,1])mesh(new T.ConeGeometry(.11,.28,12),0xf0d7b7,x+earSide*.20,3.08,2.2);
+   ball(x-.10,2.84,2.45,.045,.055,.035,0x4b5946,scene);
+   ball(x+.10,2.84,2.45,.045,.055,.035,0x4b5946,scene);
+   box(x*.58,.48,side*3.25+2.2,2.05,.18,.62,0xb87955,scene);
+   for(let legSide of [-1,1])box(x*.58+legSide*.78,.25,side*3.25+2.2,.12,.48,.12,0x98704f,scene);
+  }
+  // Flower beds and low picket fencing make the square feel like a cared-for neighbourhood.
+  for(let bedSide of [-1,1]){
+   let x=bedSide*6.6;
+   box(x,.16,2.2,1.25,.24,5.2,0xb87955,scene);
+   for(let bloom=0; bloom<7; bloom++){
+    let z=.1+bloom*.68;
+    ball(x,.42,z,.24,.30,.24,[0xd98e83,0xe8c477,0x9ab77b,0xd6b8dc][bloom%4],scene);
+    ball(x,.70,z,.09,.07,.09,0xe8c477,scene);
+   }
+   for(let post=0;post<6;post++){
+    let z=-.2+post*.95;
+    cyl(bedSide*7.55,.42,z,.055,.07,.72,0x98704f,scene,12);
+    ball(bedSide*7.55,.82,z,.10,.10,.10,0xd2a477,scene);
+   }
+   box(bedSide*7.55,.48,2.18,.10,.12,4.85,0xb87955,scene);
+  }
+ });
+
 // A quiet village pond with a little timber footbridge, stepping stones and water plants.
 const villagePond=groupNew(()=>{
  ball(0,-.08,37.5,10.8,.22,6.2,0x8d9d72,scene);
