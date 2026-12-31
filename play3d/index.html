@@ -51,7 +51,7 @@ body.world3d{overflow:hidden}
 @media(max-width:760px){.world3d header{gap:6px;top:5px;left:5px;right:5px;padding:6px}.world3d header h1{display:none}.world3d .stats{width:auto;order:0;gap:8px}.world3d .stats #cash{font-size:16px}.world3d .topright{margin-left:auto}.world3d aside{top:66px;bottom:70px;right:5px;width:305px}.world3d aside nav{grid-template-columns:repeat(3,39px)}.world3d aside nav button{width:39px;height:39px}.world3d .bottom{padding:8px}.world3d .camera{bottom:74px}}
 </style></head>
 <body class="world3d">
-<header><h1>☕ 3Mao Kopitiam <small>α 0.9.8</small></h1><div class="stats"><div><small>现金</small><span id="cash">RM 0.00</span></div><div><small id="mode">模式</small><b id="clock">DAY 1</b></div><div><small>店铺口碑</small><b id="rep">★ 3.5</b></div><div><small>今日结账</small><b id="sales">0 份</b></div></div><div class="topright"><span id="pauseBadge" class="badge hidden paused">已暂停</span><button id="recoverBtn" class="hidden warn" onclick="recoverGame()">恢复游戏</button><button id="pauseBtn" onclick="setSpeed(speed?0:1)">暂停</button><button id="fast2" onclick="setSpeed(2)">2×</button><button id="fast4" onclick="setSpeed(4)">4×</button><button aria-label="存档" title="存档" onclick="save();notice('已保存游戏。')">💾</button></div></header>
+<header><h1>☕ 3Mao Kopitiam <small>α 1.0.0</small></h1><div class="stats"><div><small>现金</small><span id="cash">RM 0.00</span></div><div><small id="mode">模式</small><b id="clock">DAY 1</b></div><div><small>店铺口碑</small><b id="rep">★ 3.5</b></div><div><small>今日结账</small><b id="sales">0 份</b></div></div><div class="topright"><span id="pauseBadge" class="badge hidden paused">已暂停</span><button id="recoverBtn" class="hidden warn" onclick="recoverGame()">恢复游戏</button><button id="pauseBtn" onclick="setSpeed(speed?0:1)">暂停</button><button id="fast2" onclick="setSpeed(2)">2×</button><button id="fast4" onclick="setSpeed(4)">4×</button><button aria-label="存档" title="存档" onclick="save();notice('已保存游戏。')">💾</button></div></header>
 <main class="shell"><section class="scene"><canvas id="map" aria-label="茶室经营地图"></canvas><small id="worldFallback">3D 加载中 · 当前可使用经营地图</small><div class="overlay"><b id="sceneTitle">营业中</b><small id="sceneHint">点击顾客、炉灶和收银台开始经营。</small></div><div class="camera"><button onclick="zoomAt(1.2)">＋</button><button onclick="zoomAt(1/1.2)">−</button><button onclick="resetCamera()" title="回到全景">⌂</button></div><div class="bottom"><div class="log"><small>茶室动态</small><span id="log">先让第一位顾客坐下吧！</span></div><button id="trayBtn" onclick="selectReady()">托盘 0/2</button></div></section><aside><nav id="tabs"></nav><div id="panel"></div></aside></main>
 <div id="start" class="modal"><div><h1>三毛茶室</h1><div class="start-cats"><span class="art art-cat" style="background-position:33.333% 0%"></span><span class="art art-cat" style="background-position:0% 0%"></span><span class="art art-cat" style="background-position:66.667% 0%"></span></div><p class="muted">从两张桌子开始，把小茶室慢慢变成美食中心。</p><button class="primary" id="resumeBtn" onclick="resume()">继续存档</button><button onclick="start('休闲')"><b>休闲模式</b><br><small>RM1,000 起步 · 食材不过期 · 低成本、无破产</small></button><button onclick="start('真实')"><b>真实经营</b><br><small>RM500 起步 · 口碑、成本、保质期、员工工资及设备磨损</small></button></div></div>
 <div id="dayModal" class="modal day-dialog hidden" role="dialog" aria-modal="true" aria-label="营业日"><div id="dayContent"></div></div><div id="recipeModal" class="modal recipe-dialog hidden" role="dialog" aria-modal="true" aria-label="手动烹饪"><div id="recipeContent"></div></div><script>
@@ -538,6 +538,49 @@ for(let i=0;i<14;i++){
  }
  clouds.push({g,x:g.position.x});
 }
+// A complete village-street dressing pass: lamps, benches, notice boards and planter clusters.
+const villageStreetProps=groupNew(()=>{
+ for(let x of [-34,-24,24,34]){
+  let z=x<0?6.55:6.55;
+  // Curved-looking clay street lamps with warm lantern globes.
+  cyl(x,.18,z,.30,.34,.24,0x9b7959,scene,20);
+  cyl(x,2.15,z,.10,.12,4.0,0x6e7869,scene,16);
+  let arm=box(x+.48,4.05,z,.95,.12,.12,0x6e7869,scene);arm.rotation.z=-.08;
+  ball(x+.88,3.82,z,.27,.25,.27,0xe9d6a4,scene);
+  ball(x+.88,3.82,z,.20,.19,.20,0xffe9ad,scene);
+  for(let k=0;k<3;k++)box(x+.88,3.82,z+(k-1)*.13,.025,.39,.025,0xb38b58,scene);
+ }
+ // Two welcoming benches with timber slats and rounded sage-green supports.
+ for(let x of [-27,27]){
+  let z=6.25;
+  for(let j=0;j<4;j++)box(x,.72,z-.30+j*.20,3.0,.13,.15,[0xb87955,0xc58c63][j%2],scene);
+  box(x,1.22,z-.48,3.0,.78,.14,0xb87955,scene);
+  box(x,1.23,z-.39,2.72,.54,.08,0xd19a70,scene);
+  for(let side of [-1,1]){
+   box(x+side*1.15,.38,z-.22,.18,.62,.22,0x78947c,scene);
+   box(x+side*1.15,.38,z+.28,.18,.62,.22,0x78947c,scene);
+  }
+ }
+ // A pair of village notice boards, deliberately left blank for a clean scene.
+ for(let x of [-39,39]){
+  box(x,1.65,6.35,2.0,2.25,.22,0x98704f,scene);
+  box(x,1.72,6.20,1.68,1.78,.08,0xf0dfc1,scene);
+  box(x,2.72,6.12,2.1,.18,.28,0x78947c,scene);
+  for(let side of [-1,1])cyl(x+side*.68,.42,6.35,.09,.11,.84,0x98704f,scene,12);
+  // A small roof cap keeps the board visually sheltered.
+  box(x,2.92,6.32,2.32,.16,.62,0xb87955,scene);
+ }
+ // Rounded flower pots and low stone bollards finish the sidewalk edges.
+ for(let x of [-31,-20,20,31]){
+  cyl(x,.34,13.55,.62,.70,.58,0xb87955,scene,24);
+  cyl(x,.65,13.55,.53,.56,.12,0xd49a70,scene,24);
+  for(let j=0;j<5;j++){
+   let a=j*Math.PI*2/5;
+   cyl(x+Math.cos(a)*.22,.98,13.55+Math.sin(a)*.22,.035,.04,.54,0x66844d,scene,10);
+   ball(x+Math.cos(a)*.30,1.12,13.55+Math.sin(a)*.30,.22,.25,.22,[0xd98e83,0xe8c477,0x9ab77b][j%3],scene);
+  }
+ }
+});
 // Cozy roadside flower beds and a low timber fence, kept outside the playable cafe footprint.
 const roadsideGarden=groupNew(()=>{
  for(let x of [-16,-11,-6,6,11,16]){
@@ -583,6 +626,11 @@ const roadFar=groupNew(()=>{
  box(0,.025,10.1,180,.16,5.8,0x777b76);
  for(let z of [7.18,13.02])box(0,.105,z,180,.18,.34,0xd7c8ad);
  for(let i=-87;i<88;i+=4){if(Math.abs(i)<18)continue;box(i,.115,10.1,1.72,.035,.12,0xe9dfc5)}
+ // Broad pedestrian crossing near the village centre, with rounded cream paint bars.
+ for(let i=-5;i<=5;i++)box(i*.72,.125,8.05,.42,.045,1.18,0xf0e5ce);
+ // Short centre-line reflectors and a raised speed-table before the crossing.
+ for(let i=-3;i<=3;i++)ball(i*.62,.14,11.75,.16,.055,.12,0xe7d6b7);
+ box(0,.13,8.85,8.4,.18,.34,0x9d9b87);
  // Small planted verge islands add a cozy village-street edge.
  for(let x of [-22,-18,18,22]){box(x,.18,7.65,2.8,.22,.9,0x9baf78);for(let j=-1;j<=1;j++)ball(x+j*.62,.48,7.65,.38,.42,.38,[0x8eaa70,0xa5b980,0x78965f][j+1])}
 });
