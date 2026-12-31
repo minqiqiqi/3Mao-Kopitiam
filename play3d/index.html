@@ -865,7 +865,8 @@ const villagePond=groupNew(()=>{
 });
 
  // A tiny cat market street with a flower shop, snack kiosk and warm evening lights.
- const catMarketStreet=groupNew(()=>{
+ const marketStallRoots=[];
+const catMarketStreet=groupNew(()=>{
   const stalls=[
    {x:-8,z:-55,wall:0xe8c9b8,roof:0xd98e83,kind:0},
    {x:0,z:-55,wall:0xd7e2c8,roof:0x789985,kind:1},
@@ -873,47 +874,57 @@ const villagePond=groupNew(()=>{
   ];
   for(let stallIndex=0;stallIndex<stalls.length;stallIndex++){
   let stall=stalls[stallIndex],x=stall.x,z=stall.z;
+  const stallRoot=new T.Group();scene.add(stallRoot);stallRoot.userData.sceneTarget=['flower','bakery','plant'][stall.kind];marketStallRoots.push(stallRoot);
    // Compact pastel shop with a deep striped awning.
-   box(x,1.55,z,5.8,3.0,3.8,stall.wall,scene);
-   box(x,3.12,z,6.2,.28,4.2,stall.roof,scene);
+   box(x,1.55,z,5.8,3.0,3.8,stall.wall,stallRoot);
+   box(x,3.12,z,6.2,.28,4.2,stall.roof,stallRoot);
    for(let stripe=0;stripe<7;stripe++){
     let sx=x-2.55+stripe*.85;
-    box(sx,2.95,z+2.05,.78,.12,.78,stripe%2?0xf2e4ca:stall.roof,scene);
+    box(sx,2.95,z+2.05,.78,.12,.78,stripe%2?0xf2e4ca:stall.roof,stallRoot);
    }
-   box(x,1.52,z+1.98,4.7,1.75,.10,0xa7c8c1,scene);
-   box(x,1.52,z+2.06,4.35,1.45,.035,0xf4e5ce,scene);
-   box(x,2.55,z+2.16,5.25,.18,.22,0x98704f,scene);
+   box(x,1.52,z+1.98,4.7,1.75,.10,0xa7c8c1,stallRoot);
+   box(x,1.52,z+2.06,4.35,1.45,.035,0xf4e5ce,stallRoot);
+   box(x,2.55,z+2.16,5.25,.18,.22,0x98704f,stallRoot);
    // Cat-ear signboard above each stall.
-   box(x,3.72,z+1.98,2.75,.72,.16,0x98704f,scene);
-   box(x,3.74,z+2.08,2.48,.50,.06,stall.roof,scene);
-   const entrancePick=box(x,1.55,z+2.28,4.4,2.1,.10,stall.roof,scene);entrancePick.userData.sceneTarget=['flower','bakery','plant'][stall.kind];
+   box(x,3.72,z+1.98,2.75,.72,.16,0x98704f,stallRoot);
+   box(x,3.74,z+2.08,2.48,.50,.06,stall.roof,stallRoot);
+   // A large, unmistakable product emblem on each cat-ear sign.
+   if(stall.kind===0){
+    for(let petal=0;petal<5;petal++){let ang=petal*Math.PI*2/5;ball(x+Math.cos(ang)*.30,3.78,z+2.18+Math.sin(ang)*.08,.16,.18,.10,0xfff0dc,stallRoot)}
+    ball(x,3.78,z+2.27,.13,.14,.08,0xe8c477,stallRoot);
+   }else if(stall.kind===1){
+    ball(x,3.78,z+2.20,.42,.22,.10,0xe8c477,stallRoot);ball(x,3.92,z+2.26,.18,.08,.05,0xf4e5ce,stallRoot);
+   }else{
+    cyl(x,3.70,z+2.20,.19,.23,.24,0xb87955,stallRoot,16);ball(x,4.02,z+2.20,.25,.32,.16,0x8eaa70,stallRoot);
+   }
+   const entrancePick=box(x,1.55,z+2.28,4.4,2.1,.10,stall.roof,stallRoot);
    for(let earSide of [-1,1]){
-    let ear=mesh(new T.ConeGeometry(.32,.68,4),stall.roof,x+earSide*.88,4.35,z+2.0);
+    let ear=mesh(new T.ConeGeometry(.32,.68,4),stall.roof,x+earSide*.88,4.35,z+2.0,stallRoot);
     ear.rotation.y=Math.PI/4;
    }
    // Display shelves and different goods: flowers, bakery treats and tiny potted plants.
    for(let shelf=0;shelf<2;shelf++){
-    box(x,1.02+shelf*.72,z+2.35,4.1,.12,.62,0xb87955,scene);
+    box(x,1.02+shelf*.72,z+2.35,4.1,.12,.62,0xb87955,stallRoot);
     for(let item=0;item<5;item++){
      let ix=x-1.55+item*.78,iy=1.32+shelf*.72;
      if(stall.kind===0){
       cyl(ix,iy,z+2.35,.15,.18,.24,0xb87955,scene,14);
-      ball(ix,iy+.27,z+2.35,.22,.30,.20,[0xd98e83,0xe8c477,0x9ab77b][item%3],scene);
+      ball(ix,iy+.27,z+2.35,.22,.30,.20,[0xd98e83,0xe8c477,0x9ab77b][item%3],stallRoot);
      }else if(stall.kind===1){
-      ball(ix,iy,z+2.35,.28,.20,.24,[0xe8c477,0xd98e83,0xd9b98a][item%3],scene);
-      ball(ix,iy+.10,z+2.53,.10,.08,.05,0xf4e5ce,scene);
+      ball(ix,iy,z+2.35,.28,.20,.24,[0xe8c477,0xd98e83,0xd9b98a][item%3],stallRoot);
+      ball(ix,iy+.10,z+2.53,.10,.08,.05,0xf4e5ce,stallRoot);
      }else{
       cyl(ix,iy,z+2.35,.17,.20,.25,0xb87955,scene,14);
-      ball(ix,iy+.32,z+2.35,.22,.30,.22,[0x8eaa70,0x9ab77b,0x789b60][item%3],scene);
+      ball(ix,iy+.32,z+2.35,.22,.30,.22,[0x8eaa70,0x9ab77b,0x789b60][item%3],stallRoot);
      }
     }
    }
    // Side lamps and two little stools invite visitors to linger.
    for(let side of [-1,1]){
     let lx=x+side*3.05;
-    box(lx,2.65,z+1.7,.09,.62,.09,0x98704f,scene);
-    ball(lx,2.22,z+1.7,.30,.34,.30,0xe9c477,scene);
-    ball(lx,2.22,z+1.7,.20,.23,.20,0xffe9ad,scene);
+    box(lx,2.65,z+1.7,.09,.62,.09,0x98704f,stallRoot);
+    ball(lx,2.22,z+1.7,.30,.34,.30,0xe9c477,stallRoot);
+    ball(lx,2.22,z+1.7,.20,.23,.20,0xffe9ad,stallRoot);
     cyl(x+side*2.15,.42,z+2.75,.42,.46,.24,0x789985,scene,18);
    }
   }
@@ -1372,14 +1383,14 @@ r.domElement.addEventListener('pointerdown',e=>{held.set(e.pointerId,[e.clientX,
 r.domElement.addEventListener('pointermove',e=>{if(tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>8)tap=null});
 r.domElement.addEventListener('pointercancel',()=>{held.clear();tap=null});
 r.domElement.addEventListener('pointerup',e=>{held.delete(e.pointerId);if(!tap||held.size){tap=null;return}tap=null;const st=api.getState();if(!st.s)return;const rect=r.domElement.getBoundingClientRect();mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);
- let objects=picks.slice();if(st.tab!=='build'){for(let a of actors.values())if(a.root.visible)objects.push(a.root);objects.push(...fixtureMarks.values(),shopGroup,leftShop,rightShop,catMarketStreet)}
+ let objects=picks.slice();if(st.tab!=='build'){for(let a of actors.values())if(a.root.visible)objects.push(a.root);objects.push(...fixtureMarks.values(),shopGroup,leftShop,rightShop,...marketStallRoots)}
  let hit=ray.intersectObjects(objects,true)[0];if(!hit)return;
  let node=hit.object;while(node&&node!==scene){if(node.userData.sceneTarget){enterInterior(node.userData.sceneTarget);return}if(node.userData.pick){let p=node.userData.pick;api.click(p.x,p.y,p.h);return}let a=[...actors.values()].find(a=>a.root===node);if(a){api.click(...a.tile,a.hit);return}node=node.parent}
 });
 let time=0,last=performance.now(),lastSize=[0,0];
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(w&&h&&(w!==lastSize[0]||h!==lastSize[1])){lastSize=[w,h];camera.aspect=w/h;camera.updateProjectionMatrix();r.setSize(w,h,false)}}
 let cameraButtons=document.querySelectorAll('.camera button');cameraButtons[0].onclick=()=>camera.position.lerp(controls.target,.16);cameraButtons[1].onclick=()=>camera.position.lerp(controls.target,-.16);cameraButtons[2].onclick=()=>fit(true);
-api.setActive();r.setAnimationLoop(now=>{try{resize();let st=api.getState(),dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(st.s){rebuild(st);syncActors(st,st.speed?dt:0,now);syncFixtures(st);catMarketStreet.visible=!!st.s.marketShops?.length;if(activeInterior){for(let g of Object.values(interiorRooms))g.visible=g===interiorRooms[activeInterior];}if(st.speed)time+=dt;let night=st.s.dayPhase==='closed'||st.s.min>1140;sun.intensity=night?1.55:3;van.position.set(((time*1.8+15)%36)-18,.1,11.4+roadGroup.position.z);clouds.forEach(o=>o.g.position.x=o.x+Math.sin(time*.018)*5)}else{syncActors(st,0,now);syncFixtures(st);if(shopGroup.children.length){clearGroup(shopGroup);shopKey='';picks=[]}}controls.update();r.render(scene,camera)}catch(e){console.error('3D render fallback',e);r.setAnimationLoop(null);r.domElement.remove();window.world3DActive=false;document.getElementById('map').style.display='';document.getElementById('worldFallback').classList.remove('hidden');api.setFallback('3D 渲染错误：'+(e?.message||String(e))+'。请截图反馈。')}});
+api.setActive();r.setAnimationLoop(now=>{try{resize();let st=api.getState(),dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(st.s){rebuild(st);syncActors(st,st.speed?dt:0,now);syncFixtures(st);catMarketStreet.visible=!!st.s.marketShops?.length;for(let i=0;i<marketStallRoots.length;i++){let type=['flower','bakery','plant'][i];marketStallRoots[i].visible=!!st.s.marketShops?.some(v=>v.type===type);}if(activeInterior){for(let g of Object.values(interiorRooms))g.visible=g===interiorRooms[activeInterior];}if(st.speed)time+=dt;let night=st.s.dayPhase==='closed'||st.s.min>1140;sun.intensity=night?1.55:3;van.position.set(((time*1.8+15)%36)-18,.1,11.4+roadGroup.position.z);clouds.forEach(o=>o.g.position.x=o.x+Math.sin(time*.018)*5)}else{syncActors(st,0,now);syncFixtures(st);if(shopGroup.children.length){clearGroup(shopGroup);shopKey='';picks=[]}}controls.update();r.render(scene,camera)}catch(e){console.error('3D render fallback',e);r.setAnimationLoop(null);r.domElement.remove();window.world3DActive=false;document.getElementById('map').style.display='';document.getElementById('worldFallback').classList.remove('hidden');api.setFallback('3D 渲染错误：'+(e?.message||String(e))+'。请截图反馈。')}});
 
 } catch (e) {
  console.error('3D world initialization failed:', e);
