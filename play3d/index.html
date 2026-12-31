@@ -726,31 +726,31 @@ const roadFar=groupNew(()=>{
 });
 function tree(x,z){
  let g=new T.Group();scene.add(g);g.position.set(x,0,z);
- // Broad roots and a soft raised earth mound anchor the tree to the village ground.
- ball(0,.18,0,1.42,.20,1.32,0x879b68,g);
- let trunk=cyl(0,1.18,0,.22,.34,2.36,0x987653,g,16);trunk.rotation.z=-.045;
+ // A smaller, taller trunk anchors the canopy clearly to the ground.
+ ball(0,.13,0,1.05,.14,1.02,0x879b68,g);
+ let trunk=cyl(0,1.48,0,.19,.25,2.96,0x987653,g,16);trunk.rotation.z=-.035;
  for(let rootIndex=0;rootIndex<5;rootIndex++){
   let rootAngle=rootIndex*Math.PI*2/5;
-  let rootLimb=ball(Math.cos(rootAngle)*.48,.24,Math.sin(rootAngle)*.48,.58,.13,.19,0x987653,g);
+  let rootLimb=ball(Math.cos(rootAngle)*.38,.20,Math.sin(rootAngle)*.38,.43,.10,.15,0x987653,g);
   rootLimb.rotation.y=-rootAngle;
  }
- // Layered, overlapping foliage keeps the rounded handmade canopy.
- for(let i=0;i<16;i++){
-  let a=i*2.399,rad=.55+(i%4)*.24,y=2.45+(i%5)*.25;
-  let leaf=ball(Math.cos(a)*rad,y,Math.sin(a)*rad,.92+(i%3)*.12,.88+(i%4)*.08,.92+(i%2)*.12,[0x86a96b,0x9db77b,0x73975d,0xb2c58b][i%4],g);
+ // Compact, tiered foliage leaves breathing room between neighbouring trees.
+ for(let i=0;i<13;i++){
+  let a=i*2.399,rad=.42+(i%4)*.19,y=2.72+(i%5)*.22;
+  let leaf=ball(Math.cos(a)*rad,y,Math.sin(a)*rad,.68+(i%3)*.07,.66+(i%4)*.055,.69+(i%2)*.06,[0x86a96b,0x9db77b,0x73975d,0xb2c58b][i%4],g);
   leaf.rotation.y=a*.3;
  }
- ball(0,3.05,0,1.05,1.12,1.02,0x9ab875,g);
- // Tiny wildflowers and smooth stones around the trunk.
- for(let flowerIndex=0;flowerIndex<7;flowerIndex++){
-  let flowerAngle=flowerIndex*2.399,flowerRadius=1.05+(flowerIndex%2)*.18;
+ ball(0,3.30,0,.82,.88,.80,0x9ab875,g);
+ // Small flowers and stones stay close to the roots.
+ for(let flowerIndex=0;flowerIndex<6;flowerIndex++){
+  let flowerAngle=flowerIndex*2.399,flowerRadius=.88+(flowerIndex%2)*.12;
   let fx=Math.cos(flowerAngle)*flowerRadius,fz=Math.sin(flowerAngle)*flowerRadius;
-  ball(fx,.30,fz,.11,.055,.11,0xd8c8a7,g);
+  ball(fx,.23,fz,.085,.045,.085,0xd8c8a7,g);
   for(let petal=0;petal<5;petal++){
    let petalAngle=petal*Math.PI*2/5;
-   ball(fx+Math.cos(petalAngle)*.10,.43,fz+Math.sin(petalAngle)*.10,.075,.055,.075,[0xe9c879,0xd98d79,0xf0e2c2][flowerIndex%3],g);
+   ball(fx+Math.cos(petalAngle)*.075,.32,fz+Math.sin(petalAngle)*.075,.055,.04,.055,[0xe9c879,0xd98d79,0xf0e2c2][flowerIndex%3],g);
   }
-  ball(fx,.45,fz,.045,.04,.045,0xe0ad55,g);
+  ball(fx,.34,fz,.035,.03,.035,0xe0ad55,g);
  }
 }
 const leftTrees=groupNew(()=>{tree(-9,-6);tree(-9,3)});const rightTrees=groupNew(()=>{tree(9,-6);tree(9,3)});const rearTree=groupNew(()=>tree(0,-7.2));
