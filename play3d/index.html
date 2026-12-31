@@ -500,6 +500,28 @@ for(let i=0;i<14;i++){
  }
  clouds.push({g,x:g.position.x});
 }
+// Cozy roadside flower beds and a low timber fence, kept outside the playable cafe footprint.
+const roadsideGarden=groupNew(()=>{
+ for(let x of [-16,-11,-6,6,11,16]){
+  box(x,.24,14.75,4.2,.42,1.05,0x9eae79);
+  box(x,.47,14.75,4.05,.12,.94,0xb87955);
+  for(let j=0;j<7;j++){
+   let px=x-1.65+j*.55,py=.82+(j%2)*.08;
+   cyl(px,.62,14.75,.035,.045,.48,0x66844d,scene,12);
+   ball(px,py,14.75,.22,.25,.22,[0xd98e83,0xe8c477,0x9ab77b,0xc3a2c9][(j+Math.abs(x))%4],scene);
+   ball(px+.12,py-.08,14.88,.10,.12,.10,0xf0dfc1,scene);
+  }
+ }
+ // Short fence runs with rounded caps frame the planted areas without crossing the road.
+ for(let x of [-14,-9,-4,4,9,14]){
+  for(let z of [14.05,15.45]){
+   cyl(x,.65,z,.075,.09,1.25,0x98704f,scene,16);
+   ball(x,1.30,z,.13,.13,.13,0xd2a477,scene);
+  }
+  box(x,.73,14.75,4.55,.13,.13,0xb87955,scene);
+  box(x,.43,14.75,4.55,.12,.13,0xd1a078,scene);
+ }
+});
 const roadFar=groupNew(()=>{
  // Soft asphalt with raised pale curb stones and rounded painted lane dashes.
  box(0,.025,10.1,180,.16,5.8,0x777b76);
