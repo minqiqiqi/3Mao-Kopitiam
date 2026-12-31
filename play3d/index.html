@@ -644,6 +644,60 @@ const catVillage=groupNew(()=>{
   }
  });
 catVillageSquare.position.z=-28;
+// A complete round of tiny neighbourhood details: mail, play, rest and wayfinding.
+const catVillageLife=groupNew(()=>{
+ const houseRows=[-17,24];
+ for(let row=0;row<houseRows.length;row++){
+  let z=houseRows[row];
+  for(let i=0;i<9;i++){
+   let x=(i-4)*8,side=i%2?1:-1;
+   // Cat-ear letterbox beside each front path.
+   let mx=x+side*2.55,mz=z+4.85;
+   box(mx,.82,mz,.55,.78,.42,[0xd78e76,0x88a99a,0xd5b66e,0xa99ac2][i%4],scene);
+   box(mx,.54,mz+.23,.34,.12,.06,0x98704f,scene);
+   let lid=mesh(new T.ConeGeometry(.22,.42,4),[0xd78e76,0x88a99a,0xd5b66e,0xa99ac2][i%4],mx-.19,1.35,mz);
+   lid.rotation.z=-.35;
+   mesh(new T.ConeGeometry(.22,.42,4),[0xd78e76,0x88a99a,0xd5b66e,0xa99ac2][i%4],mx+.19,1.35,mz);
+   ball(mx,1.02,mz+.23,.055,.055,.035,0xf4e6cb,scene);
+   // Scratching post and a soft yarn ball for the neighbourhood cats.
+   let sx=x-side*2.65,sz=z+5.25;
+   cyl(sx,.58,sz,.19,.24,1.12,0xb87955,scene,20);
+   cyl(sx,.58,sz,.24,.24,.12,0xe0c69d,scene,20);
+   ball(sx,1.22,sz,.30,.18,.30,0xd9b7a4,scene);
+   for(let strand=0;strand<3;strand++){
+    let line=box(sx+(strand-1)*.12,1.22,sz+.26,.035,.34,.035,0xf1dfc8,scene);
+    line.rotation.z=(strand-1)*.28;
+   }
+   ball(x+side*.85,.25,z+5.55,.34,.28,.34,[0xd98e83,0x8eb8b0,0xe6c477][i%3],scene);
+   // A small food bowl and a paw-shaped welcome stone.
+   cyl(x,.18,z+5.35,.42,.48,.18,0xb7a58a,scene,24);
+   cyl(x,.28,z+5.35,.32,.36,.08,0xd88983,scene,24);
+   ball(x,.34,z+5.35,.12,.05,.12,0xe8c477,scene);
+   ball(x,.12,z+6.05,.42,.08,.32,0xd8cbb0,scene);
+   for(let toe=0;toe<3;toe++)ball(x+(toe-1)*.18,.14,z+5.78,.10,.055,.11,0xd8cbb0,scene);
+  }
+ }
+ // A village map board and a little parcel drop at the entrance to the square.
+ box(0,1.35,-14.4,2.45,2.35,.22,0x98704f,scene);
+ box(0,1.42,-14.25,2.16,1.92,.08,0xe8d9bd,scene);
+ for(let side of [-1,1]){
+  box(side*1.05,.48,-14.4,.16,.92,.16,0xb87955,scene);
+  ball(side*1.05,1.95,-14.25,.18,.18,.18,0xd2a477,scene);
+ }
+ box(2.05,.52,-14.8,.85,.82,.85,0xc58c63,scene);
+ box(2.05,.96,-14.8,.90,.10,.90,0xe8d9bd,scene);
+ // Tiny garden gates make the cottage lanes feel like a lived-in neighbourhood.
+ for(let row=0;row<2;row++){
+  let z=houseRows[row]+6.25;
+  for(let x=-36;x<=36;x+=8){
+   for(let side of [-1,1]){
+    cyl(x+side*.72,.48,z,.055,.07,.82,0x98704f,scene,12);
+    ball(x+side*.72,.92,z,.10,.10,.10,0xd2a477,scene);
+   }
+   box(x,.48,z,1.42,.12,.12,0xb87955,scene);
+  }
+ }
+});
 
 // A quiet village pond with a little timber footbridge, stepping stones and water plants.
 const villagePond=groupNew(()=>{
