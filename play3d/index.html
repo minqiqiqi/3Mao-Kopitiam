@@ -512,6 +512,20 @@ const roadsideGarden=groupNew(()=>{
    ball(px+.12,py-.08,14.88,.10,.12,.10,0xf0dfc1,scene);
   }
  }
+ // Pebble stepping stones and tiny mushroom ornaments make the garden feel handcrafted.
+ for(let x of [-16,-11,-6,6,11,16]){
+  for(let j=0;j<4;j++){
+   let px=x-1.35+j*.9;
+   let stone=ball(px,.20,13.92,.34,.12,.25,[0xd8cbb0,0xe5d9c1,0xcbbda3][j%3],scene);
+   stone.rotation.y=(j%2)*.35;
+  }
+  for(let j of [-1,1]){
+   let px=x+j*1.25;
+   cyl(px,.38,14.75,.09,.12,.35,0xe7d5b8,scene,16);
+   ball(px,.63,14.75,.30,.14,.28,j<0?0xd98e83:0xe7c27b,scene);
+   ball(px,.74,14.75,.055,.035,.055,0xf6ebd8,scene);
+  }
+ }
  // Short fence runs with rounded caps frame the planted areas without crossing the road.
  for(let x of [-14,-9,-4,4,9,14]){
   for(let z of [14.05,15.45]){
