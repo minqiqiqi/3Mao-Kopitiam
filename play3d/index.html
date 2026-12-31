@@ -51,7 +51,7 @@ body.world3d{overflow:hidden}
 @media(max-width:760px){.world3d header{gap:6px;top:5px;left:5px;right:5px;padding:6px}.world3d header h1{display:none}.world3d .stats{width:auto;order:0;gap:8px}.world3d .stats #cash{font-size:16px}.world3d .topright{margin-left:auto}.world3d aside{top:66px;bottom:70px;right:5px;width:305px}.world3d aside nav{grid-template-columns:repeat(3,39px)}.world3d aside nav button{width:39px;height:39px}.world3d .bottom{padding:8px}.world3d .camera{bottom:74px}}
 </style></head>
 <body class="world3d">
-<header><h1>☕ 3Mao Kopitiam <small>α 0.9.5</small></h1><div class="stats"><div><small>现金</small><span id="cash">RM 0.00</span></div><div><small id="mode">模式</small><b id="clock">DAY 1</b></div><div><small>店铺口碑</small><b id="rep">★ 3.5</b></div><div><small>今日结账</small><b id="sales">0 份</b></div></div><div class="topright"><span id="pauseBadge" class="badge hidden paused">已暂停</span><button id="recoverBtn" class="hidden warn" onclick="recoverGame()">恢复游戏</button><button id="pauseBtn" onclick="setSpeed(speed?0:1)">暂停</button><button id="fast2" onclick="setSpeed(2)">2×</button><button id="fast4" onclick="setSpeed(4)">4×</button><button aria-label="存档" title="存档" onclick="save();notice('已保存游戏。')">💾</button></div></header>
+<header><h1>☕ 3Mao Kopitiam <small>α 0.9.6</small></h1><div class="stats"><div><small>现金</small><span id="cash">RM 0.00</span></div><div><small id="mode">模式</small><b id="clock">DAY 1</b></div><div><small>店铺口碑</small><b id="rep">★ 3.5</b></div><div><small>今日结账</small><b id="sales">0 份</b></div></div><div class="topright"><span id="pauseBadge" class="badge hidden paused">已暂停</span><button id="recoverBtn" class="hidden warn" onclick="recoverGame()">恢复游戏</button><button id="pauseBtn" onclick="setSpeed(speed?0:1)">暂停</button><button id="fast2" onclick="setSpeed(2)">2×</button><button id="fast4" onclick="setSpeed(4)">4×</button><button aria-label="存档" title="存档" onclick="save();notice('已保存游戏。')">💾</button></div></header>
 <main class="shell"><section class="scene"><canvas id="map" aria-label="茶室经营地图"></canvas><small id="worldFallback">3D 加载中 · 当前可使用经营地图</small><div class="overlay"><b id="sceneTitle">营业中</b><small id="sceneHint">点击顾客、炉灶和收银台开始经营。</small></div><div class="camera"><button onclick="zoomAt(1.2)">＋</button><button onclick="zoomAt(1/1.2)">−</button><button onclick="resetCamera()" title="回到全景">⌂</button></div><div class="bottom"><div class="log"><small>茶室动态</small><span id="log">先让第一位顾客坐下吧！</span></div><button id="trayBtn" onclick="selectReady()">托盘 0/2</button></div></section><aside><nav id="tabs"></nav><div id="panel"></div></aside></main>
 <div id="start" class="modal"><div><h1>三毛茶室</h1><div class="start-cats"><span class="art art-cat" style="background-position:33.333% 0%"></span><span class="art art-cat" style="background-position:0% 0%"></span><span class="art art-cat" style="background-position:66.667% 0%"></span></div><p class="muted">从两张桌子开始，把小茶室慢慢变成美食中心。</p><button class="primary" id="resumeBtn" onclick="resume()">继续存档</button><button onclick="start('休闲')"><b>休闲模式</b><br><small>RM1,000 起步 · 食材不过期 · 低成本、无破产</small></button><button onclick="start('真实')"><b>真实经营</b><br><small>RM500 起步 · 口碑、成本、保质期、员工工资及设备磨损</small></button></div></div>
 <div id="dayModal" class="modal day-dialog hidden" role="dialog" aria-modal="true" aria-label="营业日"><div id="dayContent"></div></div><div id="recipeModal" class="modal recipe-dialog hidden" role="dialog" aria-modal="true" aria-label="手动烹饪"><div id="recipeContent"></div></div><script>
@@ -472,6 +472,18 @@ function shop(x,col,roof){
    let ribLine=box(lx+Math.cos(angle)*.19,3.17,4.72+Math.sin(angle)*.19,.025,.39,.025,0xe5b17a);
    ribLine.rotation.y=angle;
   }
+ }
+ // A two-tier rounded stone doorstep, with warm timber edging.
+ box(x, .28, 5.02, 4.35, .22, .82, 0xb7a58a);
+ box(x, .40, 4.91, 4.12, .16, .58, 0xe8d9bd);
+ box(x, .49, 4.66, 3.72, .10, .20, 0x98704f);
+ for(let side of [-1,1]){
+  let stepMark=box(x+side*1.82,.48,4.66,.08,.11,.22,0xd4a76c);
+ }
+ // Rounded timber corner posts and small sill highlights make the entrance read clearly.
+ for(let side of [-1,1]){
+  box(x+side*2.82,2.03,4.12,.14,3.35,.16,0x98704f);
+  box(x+side*2.58,1.03,4.29,.62,.13,.18,0xf0dfc1);
  }
 }
 const leftShop=groupNew(()=>shop(-13,0xd6bd91,0xa86e51));const rightShop=groupNew(()=>shop(13,0xd5c7aa,0x698679));
