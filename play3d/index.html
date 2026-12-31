@@ -409,5 +409,5 @@ window.kopitiam3D={
  setFallback:(message)=>{$('worldFallback').textContent=message}, openDrawer
 };
 </script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module">import('./play3d/world.js').catch(e=>{console.error('3D module load failed:',e);const box=document.getElementById('worldFallback');if(box){box.classList.remove('hidden');box.textContent='3D 模块加载错误：'+(e?.message||String(e))+'。请截图反馈。';}const map=document.getElementById('map');if(map)map.style.display='';})</script></body></html>
+<script type="module">(async()=>{const box=document.getElementById('worldFallback'),map=document.getElementById('map');let stage='Three.js 核心模块';try{await import('three');stage='OrbitControls 控制模块';await import('three/addons/controls/OrbitControls.js');stage='游戏场景 world.js';await import('./play3d/world.js')}catch(e){console.error('3D staged import failed at '+stage,e);if(box){box.classList.remove('hidden');box.textContent='3D 诊断：'+stage+' 导入失败：'+(e?.message||String(e))+'。请截图反馈。'}if(map)map.style.display=''}})()</script></body></html>
 
