@@ -150,7 +150,7 @@ function endDay(){
  s.stats.lost+=s.orders.filter(o=>!['dirty','clean'].includes(o.stage)).length;
  s.orders=[];s.recipe=null;s.event=null;tray=[];selectedOrder=null;
  s.workers.forEach(w=>{delete w.task});
- for(const built of s.marketShops||[]){const shop=marketCatalog.find(v=>v.id===built.type);if(shop&&built.stock>=5){built.stock-=5;built.lastIncome=shop.base*built.level;s.money+=built.lastIncome;s.revenue+=built.lastIncome}else built.lastIncome=0;}
+ for(const built of s.marketShops||[]){const shop=marketCatalog.find(v=>v.id===built.type);if(shop&&built.stock>=5){built.stock-=5;built.lastIncome=shop.base*built.level;s.money+=built.lastIncome;s.revenue+=built.lastIncome;notice(shop.name+' 今日营业收入 +'+fmt(built.lastIncome)+'！')}else built.lastIncome=0;}
  const fee=dailyFees();s.money-=fee.total;s.cost+=fee.total;s.stats.fees+=fee.total;
  s.history.unshift({day:s.day,rev:s.revenue,cost:s.cost,sales:s.stats.sales,lost:s.stats.lost,profit:s.revenue-s.stats.cogs-s.stats.fees-s.stats.expense-s.stats.spoil,fees:fee.total});s.history=s.history.slice(0,60);
  buildPreview=null;placing=null;selection=null;$('recipeModal').classList.add('hidden');save();render();showDayPage();notice('今日已打烊并保存。');
@@ -200,9 +200,9 @@ if(tab==='finance'){let f=dailyFees(),profit=s.revenue-s.stats.cogs-s.stats.expe
 const signature=h.replace(/style="width:[^"]*"/g,'style="width:*"');if(signature!==lastPanelSignature){p.innerHTML=h;lastPanelSignature=signature}else{let widths=[...h.matchAll(/style="width:([^"]*)"/g)].map(m=>m[1]);p.querySelectorAll('.progress i').forEach((el,i)=>{if(widths[i]!=null)el.style.width=widths[i]})}
 }
 const marketCatalog=[
- {id:'flower',name:'猫咪花店',icon:'🌷',cost:180,unlock:5,rep:65,base:22,desc:'鲜花、花束和小盆栽。提升小镇环境声望。'},
- {id:'bakery',name:'猫咪点心铺',icon:'🥐',cost:260,unlock:12,rep:70,base:34,desc:'面包、蛋糕和甜点。吸引更多游客。'},
- {id:'plant',name:'猫咪植物店',icon:'🪴',cost:220,unlock:20,rep:75,base:28,desc:'多肉、盆栽和园艺小物。带来稳定收入。'}
+ {id:'flower',name:'猫咪花店',icon:'🌷',cost:180,unlock:5,rep:65,base:55,desc:'鲜花、花束和小盆栽。提升小镇环境声望。'},
+ {id:'bakery',name:'猫咪点心铺',icon:'🥐',cost:260,unlock:12,rep:70,base:78,desc:'面包、蛋糕和甜点。吸引更多游客。'},
+ {id:'plant',name:'猫咪植物店',icon:'🪴',cost:220,unlock:20,rep:75,base:65,desc:'多肉、盆栽和园艺小物。带来稳定收入。'}
 ];
 function marketLevel(){return Math.max(1,Math.floor(s.served/5)+1)}
 function marketUnlocked(shop){return s.served>=shop.unlock&&s.rep>=shop.rep}
@@ -212,7 +212,7 @@ function marketPanel(blocked){
  for(let i=0;i<3;i++){
   let built=s.marketShops.find(v=>v.plot===i),shop=built&&marketCatalog.find(v=>v.id===built.type);
   h+='<div class="card '+(built?'selected':'')+'"><div class="line"><b>'+marketPlotName(i)+'</b><span class="badge">'+(built?'已建成':'空地')+'</span></div>';
-  if(built){h+='<div class="line"><b>'+shop.icon+' '+shop.name+'</b><b>Lv.'+built.level+'</b></div><small>'+shop.desc+'</small><div class="line"><span>今日收入</span><b>'+fmt(built.lastIncome||0)+'</b></div><div class="line"><span>库存</span><b>'+built.stock+'</b></div>'+btn('补货 10 件 · '+fmt(shop.cost),'restockMarket('+i+')',blocked||s.money<shop.cost)+btn('升级店铺 · '+fmt(Math.round(shop.cost*.65*built.level)),'upgradeMarket('+i+')',blocked||s.money<Math.round(shop.cost*.65*built.level))+'</div>';continue}
+  if(built){h+='<div class="line"><b>'+shop.icon+' '+shop.name+'</b><b>Lv.'+built.level+'</b></div><small>'+shop.desc+'</small><div class="line"><span>今日收入</span><b>'+fmt(built.lastIncome||0)+'</b></div><div class="line"><span>库存</span><b>'+built.stock+'</b></div><small>预计每日收入 '+fmt(shop.base*built.level)+' · 每天消耗 5 件库存，打烊自动入账。</small>'+btn('补货 10 件 · '+fmt(Math.round(shop.cost*.25)),'restockMarket('+i+')',blocked||s.money<shop.cost)+btn('升级店铺 · '+fmt(Math.round(shop.cost*.65*built.level)),'upgradeMarket('+i+')',blocked||s.money<Math.round(shop.cost*.65*built.level))+'</div>';continue}
   h+='<small>选择要在这里开设的店铺：</small><div class="grid">';
   for(const shopType of marketCatalog){let unlocked=marketUnlocked(shopType),already=s.marketShops.some(v=>v.type===shopType.id);h+=btn(shopType.icon+' '+shopType.name+'<br><small>'+(already?'已开设':unlocked?'建造 '+fmt(shopType.cost):'🔒 '+shopType.unlock+' 份订单 · 声望 '+shopType.rep)+'</small>','buildMarket('+i+',\''+shopType.id+'\')',blocked||!unlocked||already||s.money<shopType.cost)}
   h+='</div></div>';
@@ -228,7 +228,7 @@ function buildMarket(plot,type){
  changed();notice('🎉 '+shop.name+' 开张了！');
 }
 function restockMarket(plot){
- let built=s.marketShops.find(v=>v.plot===plot);if(!built)return;let shop=marketCatalog.find(v=>v.id===built.type),cost=shop.cost;
+ let built=s.marketShops.find(v=>v.plot===plot);if(!built)return;let shop=marketCatalog.find(v=>v.id===built.type),cost=Math.round(shop.cost*.25);
  if(!manageGate()||!spend(cost))return;built.stock+=10;changed();notice(shop.name+' 已补货 10 件。');
 }
 function upgradeMarket(plot){
