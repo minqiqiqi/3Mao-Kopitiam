@@ -507,56 +507,85 @@ for(let i=0;i<45;i++){
  let trunk=cyl(x,h*.5-1.2,z,.13,.24,h,0x987653,scene,12);trunk.castShadow=false;
  let crown=ball(x,h-1,z,1.8+rand(),2+rand()*1.4,1.8+rand(),[0x91ad70,0x9fba7c,0x83a36c][i%3],scene,2);crown.castShadow=false;crown.receiveShadow=false;
 }
-for(let i=0;i<18;i++){
- let x=(i%9-4)*8,z=i<9?-17:24,h=3+rand()*2;
- let wallColor=[0xdcc9a5,0xe1d2b7,0xc7d1b6][i%3],roofColor=[0xa86e51,0x789487,0x9b8068][i%3];
- box(x,h/2-.2,z,5.8,h,5.5,wallColor);
- box(x,h-.05,z,6.2,.35,5.9,roofColor);
- // Repeated little windows and a warm doorway make the distant village feel lived in.
- for(let j of [-1,1]){
-  box(x+j*1.42,h*.62,z+2.79,.92,1.05,.10,0x9a795b);
-  box(x+j*1.42,h*.62,z+2.86,.76,.88,.055,0xb8d3c8);
-  box(x+j*1.42,h*.62,z+2.90,.055,.86,.035,0xf0dfc1);
-  box(x+j*1.42,h*.62,z+2.90,.72,.055,.035,0xf0dfc1);
- }
- box(x,h*.34,z+2.80,.82,1.22,.10,0x987052);
- box(x,h*.34,z+2.87,.66,1.05,.05,0xc7a77e);
- // Layered roof ridge, chimney and a small covered porch give each cottage a distinct silhouette.
- box(x,h+.20,z,6.35,.18,6.02,0x765a49);
- box(x,h+.48,z,6.08,.18,5.78,roofColor);
- box(x-1.95,h+.72,z-.65,.72,1.18,.72,0xb87955);
- box(x-1.95,h+1.34,z-.65,.86,.16,.86,0xd6c3a3);
- box(x,h*.48,z+3.22,2.35,.16,.92,0x98704f);
- box(x,h*.48+.50,z+3.62,2.35,.12,.12,0x98704f);
- for(let porchSide of [-1,1]){
-  box(x+porchSide*1.02,h*.48+.22,z+3.22,.13,.55,.13,0xb87955);
-  box(x+porchSide*1.02,h*.48+.52,z+3.22,.20,.12,.20,0xd5ad7d);
- }
- // Flower boxes, porch steps and a short garden path.
- for(let windowSide of [-1,1]){
-  box(x+windowSide*1.42,h*.62-.62,z+2.98,1.12,.16,.34,0xb87955);
-  for(let bloom=0; bloom<3; bloom++){
-   ball(x+windowSide*1.42+(bloom-1)*.30,h*.62-.48,z+3.02,.12,.13,.12,[0xd98e83,0xe8c477,0x9ab77b][(i+bloom)%3]);
+// A neighbourhood of varied cat-shaped homes, each with its own little personality.
+const catVillage=groupNew(()=>{
+ const wallPalette=[0xf0d7b7,0xd7e2c8,0xe8c9b8,0xc9dce0,0xe8dfbd,0xd9c9e8];
+ const roofPalette=[0xb96e55,0x789985,0xc18b55,0x8c789e,0x9d8068,0x7396a2];
+ for(let i=0;i<18;i++){
+  let x=(i%9-4)*8,z=i<9?-17:24,h=3.25+(i%3)*.35;
+  let wallColor=wallPalette[i%wallPalette.length],roofColor=roofPalette[(i*2)%roofPalette.length];
+  // Rounded house body and a raised front porch.
+  let body=box(x,h*.48,z,5.45,h,5.15,wallColor);
+  ball(x,h*.48,z+2.48,2.72,h*.48, .28,wallColor);
+  box(x,h*.48,z+2.86,2.15,.16,.72,0x98704f);
+  // Six silhouettes: pointed cat ears, round cat head, tall ears, dormer, paw roof and a curled tail roof.
+  if(i%6===0||i%6===2){
+   box(x,h+.16,z,5.85,.30,5.55,roofColor);
+   for(let side of [-1,1]){
+    let ear=mesh(new T.ConeGeometry(.95,1.65,4),roofColor,x+side*1.78,h+1.05,z+1.65);
+    ear.rotation.y=Math.PI/4;
+    ball(x+side*1.78,h+1.18,z+2.05,.40,.55,.16,wallColor);
+   }
+  }else if(i%6===1){
+   ball(x,h+.12,z,3.05,.72,2.95,roofColor);
+   ball(x,h+.62,z+2.35,1.05,.68,.30,wallColor);
+   for(let side of [-1,1]){
+    let ear=mesh(new T.ConeGeometry(.72,1.25,4),roofColor,x+side*1.72,h+.92,z+1.55);
+    ear.rotation.y=Math.PI/4;
+   }
+  }else if(i%6===3){
+   box(x,h+.18,z,5.8,.35,5.6,roofColor);
+   for(let side of [-1,1]){
+    let ear=mesh(new T.ConeGeometry(.62,1.55,4),roofColor,x+side*1.95,h+.95,z+1.75);
+    ear.rotation.y=Math.PI/4;
+   }
+   box(x,h+1.12,z-.25,2.0,1.25,1.85,wallColor);
+   box(x,h+1.80,z-.25,2.18,.18,2.02,roofColor);
+  }else if(i%6===4){
+   box(x,h+.16,z,5.9,.28,5.7,roofColor);
+   for(let side of [-1,1]){
+    ball(x+side*2.05,h+.28,z,1.05,.42,1.08,roofColor);
+    ball(x+side*2.05,h+.60,z+2.25,.62,.55,.26,wallColor);
+   }
+  }else{
+   box(x,h+.15,z,5.85,.30,5.55,roofColor);
+   let tail=ball(x+2.25,h+.72,z-.55,.62,.68,.62,roofColor);
+   tail.rotation.z=-.45;
+   for(let side of [-1,1]){
+    let ear=mesh(new T.ConeGeometry(.70,1.38,4),roofColor,x+side*1.65,h+.88,z+1.72);
+    ear.rotation.y=Math.PI/4;
+   }
+  }
+  // Cat face: warm glowing eyes, nose, muzzle and short whiskers.
+  for(let side of [-1,1]){
+   ball(x+side*.78,h*.68,z+2.84,.23,.25,.10,0x4b5946);
+   ball(x+side*.78-.055,h*.72,z+2.94,.055,.065,.035,0xfff0c9);
+   box(x+side*1.38,h*.51,z+2.96,.82,.035,.035,0x987b68);
+   box(x+side*1.48,h*.43,z+2.97,.65,.035,.035,0x987b68);
+  }
+  ball(x,h*.55,z+2.98,.18,.14,.09,0xd88983);
+  // Door and round windows make every home feel inhabitable.
+  box(x,h*.30,z+2.91,.78,1.25,.12,0x987052);
+  ball(x+.22,h*.30,z+3.00,.055,.055,.045,0xe9c477);
+  for(let side of [-1,1]){
+   ball(x+side*2.02,h*.58,z+2.83,.43,.48,.10,0xa7c8c1);
+   box(x+side*2.02,h*.58,z+2.91,.055,.78,.04,0xf4e5ce);
+   box(x+side*2.02,h*.58,z+2.91,.72,.055,.04,0xf4e5ce);
+  }
+  // Tiny porch, flower pots and paw-print stepping stones.
+  for(let side of [-1,1]){
+   box(x+side*1.18,h*.38,z+3.35,.13,.72,.13,0xb87955);
+   cyl(x+side*2.12,.48,z+3.10,.30,.34,.42,0xb87955,scene,18);
+   ball(x+side*2.12,.92,z+3.10,.28,.38,.25,0x8eaa70);
+   ball(x+side*2.12-.15,1.05,z+3.12,.16,.22,.15,0xa5bd7e);
+  }
+  for(let paw=0;paw<3;paw++){
+   let px=x+(paw-1)*.48,pz=z+4.0+paw*.48;
+   ball(px,.10,pz,.28,.07,.24,0xd8cbb0);
+   for(let toe=0;toe<3;toe++)ball(px+(toe-1)*.14,.12,pz-.20,.075,.05,.08,0xd8cbb0);
   }
  }
- box(x,h*.48-.08,z+3.95,2.0,.12,.55,0xd8c8ad);
- for(let pathStone=0;pathStone<4;pathStone++){
-  let pathX=x+(pathStone%2?-.34:.34),pathZ=z+4.35+Math.floor(pathStone/2)*.55;
-  ball(pathX,.10,pathZ,.32,.08,.26,0xd8cbb0);
- }
- // Low timber garden fence and two rounded shrubs frame the cottage.
- for(let fenceSide of [-1,1]){
-  let fenceX=x+fenceSide*3.55;
-  for(let post=0;post<4;post++){
-   let postZ=z+1.6+post*.85;
-   cyl(fenceX,.48,postZ,.075,.09,.92,0x98704f,scene,12);
-   ball(fenceX,.98,postZ,.12,.12,.12,0xd2a477);
-  }
-  box(fenceX,.48,z+2.88,.12,.12,3.35,0xb87955);
-  box(fenceX,.76,z+2.88,.12,.12,3.35,0xd1a078);
-  ball(x+fenceSide*3.0,.72,z+3.65,.68,.72,.65,[0x8eaa70,0x9fba7c][(i+fenceSide+1)%2]);
- }
-}
+});
 // A quiet village pond with a little timber footbridge, stepping stones and water plants.
 const villagePond=groupNew(()=>{
  ball(0,-.08,37.5,10.8,.22,6.2,0x8d9d72,scene);
