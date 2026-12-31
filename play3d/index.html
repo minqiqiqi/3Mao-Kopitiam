@@ -430,7 +430,24 @@ box(0,.03,10.1,36,.16,5.8,0x777a77);for(let i=-17;i<18;i+=3)box(i,.125,10.1,1.5,
 for(let z of [6.65,13.55]){box(0,.06,z,36,.15,.8,0x555c58);for(let x=-17;x<18;x+=2){box(x,.15,z,1.8,.1,.55,0x9c9c8e);for(let k=0;k<4;k++)box(x-.65+k*.4,.207,z,.055,.015,.48,0x555c58)}}
 for(let z of [5.95,14.3])box(0,.15,z,36,.28,.65,0xc7b79c);
 });
-function shop(x,col,roof){box(x,.2,-.5,5.6,.4,8,0xbda98b);box(x,2.1,-.5,5.5,3.8,7.7,col);box(x,4.15,-.5,5.85,.32,8,roof);for(let j=0;j<11;j++)box(x-2.5+j*.5,4.38,-.5,.47,.18,8.1,roof);box(x,1.4,3.39,3.7,2.6,.1,0x6c5846);for(let k=0;k<8;k++)box(x-1.6+k*.45,1.4,3.47,.05,2.5,.05,0xa18c70);for(let a of [-1,1]){box(x+a*2.4,1.65,4.3,.35,3,.35,col);box(x+a*1.35,3.35,3.43,.95,.7,.12,0x9ab3a4)}box(x,3.2,4.05,5.7,.25,1.65,roof);box(x,.25,4.2,5.7,.3,1.5,0xcdbda3)}
+function shop(x,col,roof){
+ box(x,.20,-.5,5.75,.42,8.1,0xcab99c);
+ box(x,2.08,-.5,5.55,3.78,7.75,col);
+ box(x,4.05,-.5,5.92,.42,8.12,roof);
+ for(let j=0;j<9;j++){let a=box(x-2.48+j*.62,4.28,-.5,.57,.22,8.18,roof);a.rotation.z=(j-4)*.006;}
+ box(x,1.52,3.39,3.85,2.72,.18,0x765b48);
+ box(x,1.52,3.51,3.54,2.42,.08,0xb8d4c9);
+ for(let k=0;k<7;k++)box(x-1.5+k*.5,1.52,3.58,.055,2.36,.06,0xf0dfc1);
+ box(x,2.72,3.62,3.62,.08,.08,0xf0dfc1);
+ for(let a of [-1,1]){
+  box(x+a*2.42,1.65,4.3,.42,3.05,.42,col);
+  box(x+a*1.35,3.32,3.48,1.02,.76,.18,0x9ab9aa);
+  box(x+a*1.35,3.32,3.60,.82,.56,.05,0xc4ded1);
+ }
+ box(x,3.12,4.08,5.92,.30,1.72,roof);
+ box(x,.25,4.20,5.85,.34,1.55,0xd8c8ad);
+ box(x,3.62,3.72,1.85,.48,.20,0xf0dfc1);
+}
 const leftShop=groupNew(()=>shop(-13,0xd6bd91,0xa86e51));const rightShop=groupNew(()=>shop(13,0xd5c7aa,0x698679));
 const streetDetails=groupNew(()=>{
 for(let x of [-15,-8,8,15]){cyl(x,1.7,5.7,.065,.09,3.3,0x565b54);box(x,3.3,6.05,.1,.1,.8,0x565b54);box(x,3.23,6.42,.28,.16,.35,0xe8d5a1)}
@@ -448,7 +465,16 @@ const roadFar=groupNew(()=>{
 box(0,.025,10.1,180,.14,5.8,0x777a77);
 for(let i=-87;i<88;i+=4){if(Math.abs(i)<18)continue;box(i,.01,10.1,1.6,.012,.09,0xe6d8a5)}
 });
-function tree(x,z){let g=new T.Group();scene.add(g);g.position.set(x,0,z);cyl(0,1.25,0,.17,.32,2.5,wood,g,7);for(let i=0;i<11;i++){let a=rand()*6.28,rad=rand()*1.4;ball(Math.cos(a)*rad,2.6+rand()*1.1,Math.sin(a)*rad,1.1,1.05,1.05,[0x82a95d,0x9ab875,0x6f9655,0xb0c58a][i%4],g)}}
+function tree(x,z){
+ let g=new T.Group();scene.add(g);g.position.set(x,0,z);
+ let trunk=cyl(0,1.18,0,.22,.34,2.36,0x987653,g,12);trunk.rotation.z=-.045;
+ for(let i=0;i<13;i++){
+  let a=i*2.399,rad=.55+(i%4)*.24,y=2.45+(i%5)*.25;
+  let leaf=ball(Math.cos(a)*rad,y,Math.sin(a)*rad,.92+(i%3)*.12,.88+(i%4)*.08,.92+(i%2)*.12,[0x86a96b,0x9db77b,0x73975d,0xb2c58b][i%4],g);
+  leaf.rotation.y=a*.3;
+ }
+ ball(0,3.05,0,1.05,1.12,1.02,0x9ab875,g);
+}
 const leftTrees=groupNew(()=>{tree(-9,-6);tree(-9,3)});const rightTrees=groupNew(()=>{tree(9,-6);tree(9,3)});const rearTree=groupNew(()=>tree(0,-7.2));
 function cat(x,z,c,stripe,s,tail){let g=new T.Group();scene.add(g);g.position.set(x,.365,z);g.scale.setScalar(s);let body=new T.Group();g.add(body);ball(0,.76,0,.43,.51,.36,c,body,2);ball(0,1.36,.06,.46,.4,.38,c,body,2);let legs=[],arms=[];for(let a of [-1,1]){let e=mesh(new T.ConeGeometry(.18,.35,16),c,a*.29,1.72,.04,body);e.rotation.z=-a*.2;ball(a*.18,1.39,.4,.048,.065,.035,0x302c25,body,2);for(let j=0;j<2;j++)ball(a*.32,1.43-j*.13,.32,.1,.035,.045,stripe,body);let leg=new T.Group();g.add(leg);leg.position.set(a*.21,.43,0);ball(0,-.17,0,.14,.23,.14,c,leg,2);ball(0,-.35,.07,.16,.08,.21,c,leg,2);legs.push({leg,a});let arm=new T.Group();body.add(arm);arm.position.set(a*.39,.98,.02);ball(a*.04,-.18,0,.13,.25,.14,c,arm,2);arms.push({arm,a});}ball(0,1.27,.44,.065,.04,.035,0xb77c70,body);for(let j=0;j<3;j++)ball((j-1)*.12,1.65,.25,.035,.07,.045,stripe,body);let tg=new T.Group();body.add(tg);tg.position.set(0,.64,-.32);if(tail==='short')ball(0,0,-.08,.18,.18,.19,c,tg);else for(let j=0;j<8;j++)ball(.025*j,j*.075,-j*.065,.105,.11,.11,j%2?stripe:c,tg);g.userData={legs,arms,body,tg};return g}
 // Actual game world: every owned tile, fixture, and guest corresponds to the saved simulation.
@@ -458,9 +484,26 @@ let bounds={minX:0,maxX:3,minY:0,maxY:2},realLand=new Set(),obstacles=[],picks=[
 const pick=(o,x,y,h)=>{o.userData.pick={x,y,h};picks.push(o);return o};
 function clearGroup(g){while(g.children.length){const o=g.children[0];o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material?.userData?.disposable)n.material.dispose()});g.remove(o)}}
 function tile(x,y,color,owned,preview=false){let cx=X(x+.5),cz=Z(y+.5);let base=box(cx,owned?.12:.03,cz,CELL-.025,owned?.34:.08,CELL-.025,color,shopGroup);pick(base,x,y,null);if(owned){for(let a=0;a<3;a++)for(let b=0;b<3;b++){let c=box(X(x+(a+.5)/3),.315,Z(y+(b+.5)/3),CELL/3-.025,.07,CELL/3-.025,color,shopGroup);pick(c,x,y,null);}}if(preview){let m=new T.MeshBasicMaterial({color:0xffd76b,transparent:true,opacity:.45,depthWrite:false});m.userData.disposable=true;let a=new T.Mesh(new T.BoxGeometry(CELL-.08,.035,CELL-.08),m);a.position.set(cx,.38,cz);shopGroup.add(a);pick(a,x,y,null)}}
-function wall(x,y,side,col){let cx=X(x+.5),cz=Z(y+.5),horizontal=side==='back';let g=new T.Group();shopGroup.add(g);g.position.set(horizontal?cx:X(x),0,horizontal?Z(y):cz);if(!horizontal)g.rotation.y=Math.PI/2;box(0,1.8,0,CELL,2.9,.22,col,g);box(0,.75,.13,CELL,.8,.12,teal,g);box(0,3.34,0,CELL+.05,.28,.55,wood,g);box(-CELL/2+.1,1.8,0,.16,3,.2,wood,g);
- if(horizontal){box(0,2,0.14,2.2,1.25,.10,wood,g);box(0,2,.205,1.98,1.02,.08,0x7ca99c,g);for(let k=-2;k<=2;k++)box(k*.34,2,.27,.055,1.05,.07,wood,g);box(0,2,.28,2.1,.07,.08,wood,g);box(0,1.32,.26,2.45,.13,.38,wood,g)}
- for(let i=0;i<7;i++)box(-1.5+i*.5,3.55,0,.47,.22,.85,i%3===0?0x9e5338:0xb36a48,g)}
+function wall(x,y,side,col){
+ const cx=X(x+.5),cz=Z(y+.5),horizontal=side==='back',g=new T.Group();shopGroup.add(g);
+ g.position.set(horizontal?cx:X(x),0,horizontal?Z(y):cz);if(!horizontal)g.rotation.y=Math.PI/2;
+ box(0,1.78,0,CELL,2.92,.28,col,g);
+ box(0,.67,.17,CELL-.08,.86,.12,0x789b89,g);
+ box(0,1.13,.245,CELL-.08,.09,.12,0xe6d6b8,g);
+ box(0,3.27,0,CELL+.12,.34,.62,0x9a674b,g);
+ box(-CELL/2+.12,1.8,.18,.22,3.05,.30,0x9a674b,g);
+ box(CELL/2-.12,1.8,.18,.22,3.05,.30,0x9a674b,g);
+ if(horizontal){
+  box(0,2.08,.19,2.42,1.48,.18,0x9a674b,g);
+  box(0,2.08,.30,2.18,1.24,.08,0xb7d4c9,g);
+  box(0,2.08,.36,.075,1.22,.07,0xf0dfc1,g);
+  box(0,2.08,.36,2.12,.075,.07,0xf0dfc1,g);
+  for(let k of [-1,1])box(k*.72,2.08,.36,.055,1.20,.06,0xf0dfc1,g);
+  box(0,1.28,.38,2.62,.18,.48,0xb87955,g);
+  for(let k=-2;k<=2;k++)ball(k*.43,1.47,.48,.16,.12,.15,[0xd58b72,0xe2b56f,0x88a875][(k+2)%3],g);
+ }
+ for(let i=0;i<7;i++){let tile=box(-1.5+i*.5,3.52,0,.49,.25,.90,i%3===0?0xa86e51:0xc1845e,g);tile.rotation.z=(i-3)*.012;}
+}
 function furnitureModel(t,g){
  const B=(x,y,z,w,h,d,c)=>box(x,y,z,w,h,d,c,g), C=(x,y,z,a,b,h,c)=>cyl(x,y,z,a,b,h,c,g), A=(x,y,z,a,b,d,c)=>ball(x,y,z,a,b,d,c,g);
  const trim=0xe9d8b9,highlight=0xf4e7ce,shadow=0x76533d;
