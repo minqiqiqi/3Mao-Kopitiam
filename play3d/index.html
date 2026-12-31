@@ -450,8 +450,37 @@ function shop(x,col,roof){
 }
 const leftShop=groupNew(()=>shop(-13,0xd6bd91,0xa86e51));const rightShop=groupNew(()=>shop(13,0xd5c7aa,0x698679));
 const streetDetails=groupNew(()=>{
-for(let x of [-15,-8,8,15]){cyl(x,1.7,5.7,.065,.09,3.3,0x565b54);box(x,3.3,6.05,.1,.1,.8,0x565b54);box(x,3.23,6.42,.28,.16,.35,0xe8d5a1)}
-function bike(x,z){let g=new T.Group();scene.add(g);g.position.set(x,.12,z);for(let a of [-1,1]){let w=cyl(a*.52,.32,0,.31,.31,.13,0x353735,g,16);w.rotation.x=Math.PI/2;let h=cyl(a*.52,.32,.08,.15,.15,.04,0xb8b6a6,g,12);h.rotation.x=Math.PI/2}box(0,.58,0,.75,.25,.3,0x9c4936,g);box(-.12,.79,0,.48,.12,.29,0x403b35,g);box(.43,.91,0,.08,.5,.08,0x777b75,g);box(.43,1.13,0,.1,.08,.45,0x444842,g);return g}bike(-4,6.9);bike(-2.5,6.9);
+ // Rounded village lamps with warm lantern caps.
+ for(let x of [-15,-8,8,15]){
+  cyl(x,1.62,5.7,.085,.12,3.15,0x75624d);
+  ball(x,3.25,5.7,.19,.19,.19,0x9a7958);
+  box(x,3.34,6.02,.48,.10,.48,0x75624d);
+  ball(x,3.12,6.02,.23,.29,.23,0xf0d89e);
+  box(x,2.87,6.02,.38,.10,.38,0x75624d);
+ }
+ // A little street bench: thick seat, rounded ends and warm timber slats.
+ const bench=new T.Group();scene.add(bench);bench.position.set(10,.12,6.8);
+ box(0,.66,0,2.2,.22,.62,0xb87955,bench);
+ box(0,1.18,-.24,2.2,.95,.18,0x9b674b,bench);
+ for(let x of [-.78,.78]){box(x,.35,0,.16,.55,.18,0x765b48,bench);ball(x,1.62,-.24,.12,.12,.13,0xd4a078,bench)}
+ for(let y of [.94,1.20,1.46])box(0,y,-.12,1.92,.045,.05,0xd7a47a,bench);
+ // Planter pots and soft foliage along the shopfront.
+ for(let x of [-12,-5,5,12]){
+  let pot=new T.Group();scene.add(pot);pot.position.set(x,.08,5.9);
+  let pot=new T.Group();scene.add(pot);pot.position.set(x,.08,5.9);
+  cyl(0,.30,0,.42,.48,.52,0xb87955,pot,24);
+  cyl(0,.57,0,.44,.44,.10,0xd69a70,pot,24);
+  for(let j=0;j<5;j++){let a=j*1.257;ball(Math.cos(a)*.28,.92+(j%2)*.12,Math.sin(a)*.28,.27,.38,.26,[0x789b61,0x91ad70,0xa6bc82][j%3],pot)}
+  ball(0,1.05,0,.28,.36,.28,0x88a66b,pot);
+ }
+ // Simple wooden direction sign with blank plaques, no invented lettering.
+ let sign=new T.Group();scene.add(sign);sign.position.set(-10,.1,7.2);
+ cyl(0,1.18,0,.10,.13,2.35,0x876448,sign);
+ box(-.35,2.05,.02,1.35,.48,.16,0x9b674b,sign);
+ box(.55,1.58,.02,1.35,.48,.16,0xb87955,sign);
+ ball(-.35,2.05,.12,.10,.10,.08,0xe8d8ba,sign);
+ ball(.55,1.58,.12,.10,.10,.08,0xe8d8ba,sign);
+ function bike(x,z){let g=new T.Group();scene.add(g);g.position.set(x,.12,z);for(let a of [-1,1]){let w=cyl(a*.52,.32,0,.31,.31,.13,0x353735,g,16);w.rotation.x=Math.PI/2;let h=cyl(a*.52,.32,.08,.15,.15,.04,0xb8b6a6,g,12);h.rotation.x=Math.PI/2}box(0,.58,0,.75,.25,.3,0x9c4936,g);box(-.12,.79,0,.48,.12,.29,0x403b35,g);box(.43,.91,0,.08,.5,.08,0x777b75,g);box(.43,1.13,0,.1,.08,.45,0x444842,g);return g}bike(-4,6.9);bike(-2.5,6.9);
 });
 const van=new T.Group();scene.add(van);box(0,.65,0,2.1,.8,.95,0x83a99e,van);box(-.3,1.2,0,1.15,.55,.88,0x83a99e,van);box(-.3,1.23,.45,.86,.32,.04,0xb8d4d4,van);for(let x of [-.65,.65])for(let z of [-.48,.48]){let w=cyl(x,.35,z,.28,.28,.14,0x343a37,van);w.rotation.x=Math.PI/2}van.position.set(-15,.1,11.4);
 scene.background=new T.Color(0xb7dcef);scene.fog=new T.FogExp2(0xb7dcef,.013);
