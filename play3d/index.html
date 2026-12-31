@@ -908,13 +908,13 @@ const catMarketStreet=groupNew(()=>{
     for(let item=0;item<5;item++){
      let ix=x-1.55+item*.78,iy=1.32+shelf*.72;
      if(stall.kind===0){
-      cyl(ix,iy,z+2.35,.15,.18,.24,0xb87955,scene,14);
+      cyl(ix,iy,z+2.35,.15,.18,.24,0xb87955,stallRoot,14);
       ball(ix,iy+.27,z+2.35,.22,.30,.20,[0xd98e83,0xe8c477,0x9ab77b][item%3],stallRoot);
      }else if(stall.kind===1){
       ball(ix,iy,z+2.35,.28,.20,.24,[0xe8c477,0xd98e83,0xd9b98a][item%3],stallRoot);
       ball(ix,iy+.10,z+2.53,.10,.08,.05,0xf4e5ce,stallRoot);
      }else{
-      cyl(ix,iy,z+2.35,.17,.20,.25,0xb87955,scene,14);
+      cyl(ix,iy,z+2.35,.17,.20,.25,0xb87955,stallRoot,14);
       ball(ix,iy+.32,z+2.35,.22,.30,.22,[0x8eaa70,0x9ab77b,0x789b60][item%3],stallRoot);
      }
     }
@@ -925,7 +925,7 @@ const catMarketStreet=groupNew(()=>{
     box(lx,2.65,z+1.7,.09,.62,.09,0x98704f,stallRoot);
     ball(lx,2.22,z+1.7,.30,.34,.30,0xe9c477,stallRoot);
     ball(lx,2.22,z+1.7,.20,.23,.20,0xffe9ad,stallRoot);
-    cyl(x+side*2.15,.42,z+2.75,.42,.46,.24,0x789985,scene,18);
+    cyl(x+side*2.15,.42,z+2.75,.42,.46,.24,0x789985,stallRoot,18);
    }
   }
   // A little string of warm bulbs connects the three storefronts.
