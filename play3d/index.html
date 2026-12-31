@@ -826,6 +826,80 @@ const villagePond=groupNew(()=>{
   ball(dx+.54,.65,dz+.18,.045,.045,.045,0x40382f,scene);
  }
 });
+
+ // A tiny cat market street with a flower shop, snack kiosk and warm evening lights.
+ const catMarketStreet=groupNew(()=>{
+  const stalls=[
+   {x:-8,z:-55,wall:0xe8c9b8,roof:0xd98e83,kind:0},
+   {x:0,z:-55,wall:0xd7e2c8,roof:0x789985,kind:1},
+   {x:8,z:-55,wall:0xc9dce0,roof:0x7396a2,kind:2}
+  ];
+  for(let stallIndex=0;stallIndex<stalls.length;stallIndex++){
+   let stall=stalls[stallIndex],x=stall.x,z=stall.z;
+   // Compact pastel shop with a deep striped awning.
+   box(x,1.55,z,5.8,3.0,3.8,stall.wall,scene);
+   box(x,3.12,z,6.2,.28,4.2,stall.roof,scene);
+   for(let stripe=0;stripe<7;stripe++){
+    let sx=x-2.55+stripe*.85;
+    box(sx,2.95,z+2.05,.78,.12,.78,stripe%2?0xf2e4ca:stall.roof,scene);
+   }
+   box(x,1.52,z+1.98,4.7,1.75,.10,0xa7c8c1,scene);
+   box(x,1.52,z+2.06,4.35,1.45,.035,0xf4e5ce,scene);
+   box(x,2.55,z+2.16,5.25,.18,.22,0x98704f,scene);
+   // Cat-ear signboard above each stall.
+   box(x,3.72,z+1.98,2.75,.72,.16,0x98704f,scene);
+   box(x,3.74,z+2.08,2.48,.50,.06,stall.roof,scene);
+   for(let earSide of [-1,1]){
+    let ear=mesh(new T.ConeGeometry(.32,.68,4),stall.roof,x+earSide*.88,4.35,z+2.0);
+    ear.rotation.y=Math.PI/4;
+   }
+   // Display shelves and different goods: flowers, bakery treats and tiny potted plants.
+   for(let shelf=0;shelf<2;shelf++){
+    box(x,1.02+shelf*.72,z+2.35,4.1,.12,.62,0xb87955,scene);
+    for(let item=0;item<5;item++){
+     let ix=x-1.55+item*.78,iy=1.32+shelf*.72;
+     if(stall.kind===0){
+      cyl(ix,iy,z+2.35,.15,.18,.24,0xb87955,scene,14);
+      ball(ix,iy+.27,z+2.35,.22,.30,.20,[0xd98e83,0xe8c477,0x9ab77b][item%3],scene);
+     }else if(stall.kind===1){
+      ball(ix,iy,z+2.35,.28,.20,.24,[0xe8c477,0xd98e83,0xd9b98a][item%3],scene);
+      ball(ix,iy+.10,z+2.53,.10,.08,.05,0xf4e5ce,scene);
+     }else{
+      cyl(ix,iy,z+2.35,.17,.20,.25,0xb87955,scene,14);
+      ball(ix,iy+.32,z+2.35,.22,.30,.22,[0x8eaa70,0x9ab77b,0x789b60][item%3],scene);
+     }
+    }
+   }
+   // Side lamps and two little stools invite visitors to linger.
+   for(let side of [-1,1]){
+    let lx=x+side*3.05;
+    box(lx,2.65,z+1.7,.09,.62,.09,0x98704f,scene);
+    ball(lx,2.22,z+1.7,.30,.34,.30,0xe9c477,scene);
+    ball(lx,2.22,z+1.7,.20,.23,.20,0xffe9ad,scene);
+    cyl(x+side*2.15,.42,z+2.75,.42,.46,.24,0x789985,scene,18);
+   }
+  }
+  // A little string of warm bulbs connects the three storefronts.
+  for(let bulb=0;bulb<13;bulb++){
+   let x=-10+bulb*1.65,y=5.05-Math.sin(bulb/12*Math.PI)*.72,z=-52.6;
+   cyl(x,y+.22,z,.025,.03,.44,0x98704f,scene,10);
+   ball(x,y,z,.18,.20,.18,0xffdfa0,scene);
+   ball(x,y,z,.11,.13,.11,0xfff0c7,scene);
+  }
+  // Round paving stones and planter tubs form a small market lane.
+  for(let stone=0;stone<11;stone++){
+   let x=-9.5+stone*1.9;
+   ball(x,.08,-50.5,.78,.08,.62,stone%2?0xd8cbb0:0xe8d9bd,scene);
+  }
+  for(let side of [-1,1]){
+   for(let pot=0;pot<4;pot++){
+    let x=side*11.2,z=-58+pot*2.0;
+    cyl(x,.38,z,.42,.48,.48,0xb87955,scene,18);
+    ball(x,.88,z,.36,.48,.34,[0x8eaa70,0x9ab77b,0xd98e83,0xe8c477][pot%4],scene);
+   }
+  }
+ });
+
 const clouds=[];
 for(let i=0;i<14;i++){
  let a=i*6.283/14,rad=48+rand()*62,g=new T.Group();
